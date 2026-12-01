@@ -828,7 +828,11 @@ function visualAudit(doc, win, depth = 0) {
         const out = v => Math.max(0, -(parseFloat(v) || 0));
         w = Math.max(w, r.width + out(s.left) + out(s.right)); h = Math.max(h, r.height + out(s.top) + out(s.bottom));
       }
-      targets.push({ sample: sampleOf(e) || e.tagName.toLowerCase(), w: Math.round(w), h: Math.round(h) });
+      // 보이는 모양도 남긴다: 누를 영역을 맞추려고 보이는 칩을 44px로 키운 경우를 따로 잡는다(2026-12-01 숫자 대시보드 리뷰)
+      const st = cs(e);
+      const pill = parseFloat(st.borderTopLeftRadius) >= r.height / 2 - 1;
+      const shaped = filledOwn(e) || parseFloat(st.borderTopWidth) > 0;
+      targets.push({ sample: sampleOf(e) || e.tagName.toLowerCase(), w: Math.round(w), h: Math.round(h), vh: Math.round(r.height), chip: pill && shaped && !e.matches('input, select'), fs: parseFloat(st.fontSize) || 0 });
     });
 
     // 상자 관계(Stageshow의 tight inset·near aligned·fat row에서 생각을 얻었다, 2026-11-04)
@@ -1099,8 +1103,13 @@ function visualJudge(r, cond) {
   const targets = r.targets || [], minT = cond?.targetMin || 24;
   const under24 = targets.filter(t => Math.min(t.w, t.h) < 24), underMin = minT > 24 ? targets.filter(t => Math.min(t.w, t.h) >= 24 && Math.min(t.w, t.h) < minT) : [];
   const tlist = a => a.slice(0, 3).map(t => `「${t.sample}」 ${t.w}×${t.h}`).join(', ');
-  if (under24.length) say('여백·모양', '권장', `24px보다 작은 누를 곳 ${under24.length}개: ${tlist(under24)}(WCAG 2.2 2.5.8. 이웃과 24px 넘게 떨어져 있으면 예외). 누를 영역을 키운다`, 'hard');
-  if (underMin.length) say('여백·모양', '권장', `이 조건의 최소 ${minT}px보다 작은 누를 곳 ${underMin.length}개: ${tlist(underMin)}${cond?.src?.targetMin ? `(${cond.src.targetMin})` : ''}`, 'hard');
+  // 처방: 보이는 크기를 키우면 칩·작은 버튼이 주 버튼만큼 커진다. 보이는 크기는 두고 누를 영역만 넓히는 법을 먼저 권한다
+  const widen = '칩·작은 버튼은 보이는 크기를 두고 ::before(position:absolute, top·bottom 음수)로 누를 영역만 넓힌다';
+  if (under24.length) say('여백·모양', '권장', `24px보다 작은 누를 곳 ${under24.length}개: ${tlist(under24)}(WCAG 2.2 2.5.8. 이웃과 24px 넘게 떨어져 있으면 예외). 누를 영역을 키운다. ${widen}`, 'hard');
+  if (underMin.length) say('여백·모양', '권장', `이 조건의 최소 ${minT}px보다 작은 누를 곳 ${underMin.length}개: ${tlist(underMin)}${cond?.src?.targetMin ? `(${cond.src.targetMin})` : ''}. ${widen}`, 'hard');
+  // 반대쪽: 글자 14px 이하인 알약 모양 칩·작은 버튼의 보이는 높이가 40px를 넘으면 글자에 비해 크다(보통 32~36px)
+  const bigChips = targets.filter(t => t.chip && t.fs > 0 && t.fs <= 14 && t.vh > 40);
+  if (bigChips.length) say('여백·모양', '확인', `글자에 비해 보이는 높이가 큰 칩·작은 버튼 ${bigChips.length}개: ${bigChips.slice(0, 3).map(t => `「${t.sample}」 높이 ${t.vh}px(글자 ${t.fs}px)`).join(', ')}. 보통 32~36px다. 누를 영역 때문에 키웠다면 보이는 크기는 되돌리고 ::before로 누를 영역만 넓힌다`, 'flat');
   // 상자 관계(브라우저에서만)
   if ((r.tightInset || []).length) say('여백·모양', '권장', `글자가 상자 끝에 8px 안쪽으로 붙은 곳 ${r.tightInset.length}군데: ${r.tightInset.slice(0, 3).map(t => `「${t.sample}」 ${t.gap}px`).join(', ')}. 카드·칸은 12px, 버튼은 좌우 12px 이상 띄운다`, 'boxed');
   if ((r.nearAligned || []).length) say('여백·모양', '확인', `같은 카드 안 글 시작선이 1~3px 어긋난 곳 ${r.nearAligned.length}군데: ${r.nearAligned.slice(0, 2).map(t => `「${t.sample}」 ${t.d}px`).join(', ')}. 실수로 보인다. 맞추거나 들여쓰기면 아이콘 폭만큼 확실히`, 'uneven');

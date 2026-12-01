@@ -54,8 +54,8 @@ dialog p { margin: 0 0 12px; }
 <div class="scrim" hidden></div>
 <dialog id="dlg" aria-labelledby="dlg-t">
   <h2 id="dlg-t">좌석을 더 잡아 둘까요?</h2>
-  <p>20초 뒤에 잡아 둔 좌석이 풀려요.</p>
-  <div class="acts"><button type="button" id="no">그만 고르기</button><button type="button" id="yes" class="primary" autofocus>30초 늘리기</button></div>
+  <p><span id="dlg-left">20</span>초 뒤에 잡아 둔 좌석이 풀려요.</p>
+  <div class="acts"><button type="button" id="no">늘리지 않기</button><button type="button" id="yes" class="primary" autofocus>30초 늘리기</button></div>
 </dialog>
 <script>
 // 내용 높이를 부모(UX 기준 페이지)에 알린다. 틀이 100vh라 문서 높이 대신 고정 위치가 아닌 내용의 아래 끝을 잰다. 부모는 한 쌍을 같은 높이로 맞춘다
@@ -136,9 +136,9 @@ function draw() { var l = Math.max(left, 0); document.getElementById('left').tex
 function tick(n) {
   if (ended) return;
   left -= n; draw();
-  if (left <= 20 && left > 0 && !warned) { warned = true; openDialog(document.getElementById('dlg'), document.getElementById('more')); }
+  if (left <= 20 && left > 0 && !warned) { warned = true; document.getElementById('dlg-left').textContent = left; openDialog(document.getElementById('dlg'), document.getElementById('more')); }
   if (left <= 0) {
-    ended = true; clearInterval(t); if (openDlg) closeDialog(openDlg, next);
+    ended = true; clearInterval(t); if (openDlg) closeDialog(openDlg, next); document.getElementById('more').hidden = true;
     document.getElementById('seat').remove(); next.disabled = true;
     document.getElementById('hold').textContent = '시간이 지나 좌석이 풀렸어요. 처음부터 다시 골라 주세요.';
   }
@@ -147,8 +147,8 @@ function begin() { if (!t && !ended) t = setInterval(function () { tick(1); }, 1
 if (window.IntersectionObserver) new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) begin(); }).observe(document.querySelector('.main'));
 else begin();
 document.getElementById('ff').addEventListener('click', function () { begin(); tick(10); });
-next.addEventListener('click', function () { if (ended) return; ended = true; clearInterval(t); res.textContent = '결제 화면으로 넘어갔어요.'; });
-function extend() { left += 30; warned = false; draw(); res.textContent = '30초 늘렸어요.'; }
+next.addEventListener('click', function () { if (ended) return; ended = true; clearInterval(t); res.textContent = '결제 화면으로 넘어갔어요.'; document.getElementById('more').hidden = true; });
+function extend() { if (ended) return; left += 30; warned = false; draw(); res.textContent = '30초 늘렸어요.'; }
 document.getElementById('more').addEventListener('click', extend);
 document.getElementById('yes').addEventListener('click', function () { extend(); closeDialog(document.getElementById('dlg')); });
 document.getElementById('no').addEventListener('click', function () { closeDialog(document.getElementById('dlg')); });</script>

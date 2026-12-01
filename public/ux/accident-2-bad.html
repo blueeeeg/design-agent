@@ -43,8 +43,8 @@ dialog p { margin: 0 0 12px; }
 <div class="app">
   <div class="bar">프로젝트 폴더 <small>2개</small><span class="sp"></span><button type="button" class="reset">처음으로</button></div>
   <div class="main" id="list">
-    <div class="row"><span class="name">2026 하반기 <span class="muted">· 파일 12개</span></span><button type="button" class="del">지우기</button></div>
-    <div class="row"><span class="name">2026 상반기 <span class="muted">· 파일 30개</span></span><button type="button" disabled>지우기</button></div>
+    <div class="row" data-name="2026 하반기" data-n="12"><span class="name">2026 하반기 <span class="muted">· 파일 12개</span></span><button type="button" class="del">지우기</button></div>
+    <div class="row" data-name="2026 상반기" data-n="30"><span class="name">2026 상반기 <span class="muted">· 파일 30개</span></span><button type="button" class="del">지우기</button></div>
     <p class="result" role="status"></p>
   </div>
 </div>
@@ -129,12 +129,14 @@ Array.prototype.forEach.call(document.querySelectorAll('.reset'), function (b) {
 
 // 이 창을 보려는 데모라 창이 열린 채로 시작한다. 화면 파일에는 닫아 두고 스크립트로 연다(들어오자마자 뜨는 창은 방해-1의 나쁜 예라서)
 var dlg = document.getElementById('dlg'); dlg.show(); scrim.hidden = false; dlg._o = {}; openDlg = dlg;
-document.querySelector('.del').addEventListener('click', function (e) { openDialog(dlg, e.currentTarget); });
-document.getElementById('no').addEventListener('click', function () { closeDialog(dlg, document.querySelector('.del')); });
+var cur = document.querySelector('.row');
+function fill() {  }
+document.getElementById('list').addEventListener('click', function (e) { var b = e.target.closest('.del'); if (!b) return; cur = b.closest('.row'); fill(); openDialog(dlg, b); });
+document.getElementById('no').addEventListener('click', function () { closeDialog(dlg, cur.querySelector('.del')); });
 document.getElementById('yes').addEventListener('click', function () {
-  document.querySelector('.del').closest('.row').remove();
-  document.querySelector('.result').textContent = '‘2026 하반기’ 폴더와 안의 파일 12개를 지웠어요.';
-  closeDialog(dlg, document.querySelector('.reset'));
+  cur.remove();
+  document.querySelector('.result').textContent = '‘' + cur.dataset.name + '’ 폴더와 안의 파일 ' + cur.dataset.n + '개를 지웠어요.';
+  closeDialog(dlg, document.querySelector('.del') || document.querySelector('.reset'));
 });</script>
 </body>
 </html>

@@ -37,16 +37,16 @@ dialog h2 { margin: 0 0 4px; font-size: 15px; }
 dialog p { margin: 0 0 12px; }
 .acts { display: flex; justify-content: flex-end; gap: 8px; }
 [hidden] { display: none !important; }
-form { display: grid; gap: 10px; } .field { display: grid; gap: 4px; } .field > label { font-size: 13px; color: #14212b; font-weight: 600; } input[type="tel"], input[type="email"], input[type="text"] { font: inherit; color: #14212b; padding: 6px 10px; border: 1px solid #7f8d97; border-radius: 6px; width: 100%; } input::placeholder { color: #8a979f; } .hint { margin: 0; font-size: 12px; color: #5a6974; } .err { margin: 0; color: #b83a26; font-size: 13px; } input[aria-invalid="true"] { border-color: #b83a26; } .ok { margin: 0; color: #0e6b6b; font-size: 13px; } .ok:empty, .err:empty { display: none; } .need { font-weight: 400; font-size: 12px; color: #5a6974; }</style>
+form { display: grid; gap: 10px; } .field { display: grid; gap: 4px; } .field > label { display: block; font-size: 13px; color: #14212b; font-weight: 600; } input[type="tel"], input[type="email"], input[type="text"] { font: inherit; color: #14212b; padding: 6px 10px; border: 1px solid #7f8d97; border-radius: 6px; width: 100%; } input::placeholder { color: #8a979f; } .hint { margin: 0; font-size: 12px; color: #5a6974; } .err { margin: 0; color: #b83a26; font-size: 13px; } input[aria-invalid="true"] { border-color: #b83a26; } .ok { margin: 0; color: #0e6b6b; font-size: 13px; } .ok:empty, .err:empty { display: none; } .need { font-weight: 400; font-size: 12px; color: #5a6974; } .acts3 { display: flex; flex-wrap: wrap; gap: 8px; }</style>
 </head>
 <body>
 <div class="app">
   <div class="bar">모임 가입 신청<span class="sp"></span><button type="button" class="reset">처음으로</button></div>
   <div class="main">
     <form novalidate>
-      <div class="field"><label for="nm">이름</label><input type="text" id="nm" value="김하늘"></div>
-      <div class="field"><label for="tel">휴대폰 번호</label><input type="tel" id="tel" aria-describedby="tel-h"><p class="hint" id="tel-h">예: 010-1234-5678</p></div>
-      <div class="field"><label for="mail">이메일</label><input type="email" id="mail" aria-describedby="mail-h"><p class="hint" id="mail-h">예: name@example.com</p></div>
+      <div class="field"><label for="nm">이름</label><input type="text" id="nm" autocomplete="name" value="김하늘"></div>
+      <div class="field"><label for="tel">휴대폰 번호</label><input type="tel" id="tel" autocomplete="tel" aria-describedby="tel-h"><p class="hint" id="tel-h">예: 010-1234-5678</p></div>
+      <div class="field"><label for="mail">이메일</label><input type="email" id="mail" autocomplete="email" aria-describedby="mail-h"><p class="hint" id="mail-h">예: name@example.com</p></div>
       <div><button type="button" class="primary" id="go">가입 신청</button></div>
       <p class="ok" role="status"></p>
     </form>

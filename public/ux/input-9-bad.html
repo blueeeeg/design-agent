@@ -37,10 +37,10 @@ dialog h2 { margin: 0 0 4px; font-size: 15px; }
 dialog p { margin: 0 0 12px; }
 .acts { display: flex; justify-content: flex-end; gap: 8px; }
 [hidden] { display: none !important; }
-.demo-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 6px 12px; background: #f3f6f7; border-bottom: 1px dashed #b9c4cc; font-size: 12px; color: #5a6974; } .demo-ctl button { font-size: 12px; padding: 2px 10px; } .demo-ctl b { color: #14212b; }form { display: grid; gap: 10px; } .field { display: grid; gap: 4px; } .field > label { font-size: 13px; color: #14212b; font-weight: 600; } input[type="tel"], input[type="email"], input[type="text"] { font: inherit; color: #14212b; padding: 6px 10px; border: 1px solid #7f8d97; border-radius: 6px; width: 100%; } input::placeholder { color: #8a979f; } .hint { margin: 0; font-size: 12px; color: #5a6974; } .err { margin: 0; color: #b83a26; font-size: 13px; } input[aria-invalid="true"] { border-color: #b83a26; } .ok { margin: 0; color: #0e6b6b; font-size: 13px; } .ok:empty, .err:empty { display: none; } .need { font-weight: 400; font-size: 12px; color: #5a6974; }</style>
+.demo-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 6px 12px; background: #f3f6f7; border-bottom: 1px dashed #b9c4cc; font-size: 12px; color: #5a6974; } .demo-ctl button { font-size: 12px; padding: 2px 10px; } .demo-ctl b { color: #14212b; }form { display: grid; gap: 10px; } .field { display: grid; gap: 4px; } .field > label { display: block; font-size: 13px; color: #14212b; font-weight: 600; } input[type="tel"], input[type="email"], input[type="text"] { font: inherit; color: #14212b; padding: 6px 10px; border: 1px solid #7f8d97; border-radius: 6px; width: 100%; } input::placeholder { color: #8a979f; } .hint { margin: 0; font-size: 12px; color: #5a6974; } .err { margin: 0; color: #b83a26; font-size: 13px; } input[aria-invalid="true"] { border-color: #b83a26; } .ok { margin: 0; color: #0e6b6b; font-size: 13px; } .ok:empty, .err:empty { display: none; } .need { font-weight: 400; font-size: 12px; color: #5a6974; } .acts3 { display: flex; flex-wrap: wrap; gap: 8px; }</style>
 </head>
 <body>
-<div class="demo-ctl" role="group" aria-label="데모 조작">문자로 온 번호: <b>012345</b> · 지난 시간: <b id="min">0분</b> <button type="button" id="wait">1분 기다리기(흉내)</button></div>
+<div class="demo-ctl" role="group" aria-label="데모 조작">문자로 온 번호: <b id="sms">012345</b> · 지난 시간: <b id="min">0분</b> <button type="button" id="wait">1분 기다리기(흉내)</button></div>
 <div class="app" style="min-height:0">
   <div class="bar">휴대폰 확인<span class="sp"></span><button type="button" class="reset">처음으로</button></div>
   <div class="main">
@@ -124,7 +124,7 @@ document.addEventListener('keydown', function (e) {
 });
 Array.prototype.forEach.call(document.querySelectorAll('.reset'), function (b) { b.addEventListener('click', function () { location.reload(); }); });
 
-var min = 0, sent = 9 * 60 + 12, st = document.getElementById('st');
+var min = 0, sent = 9 * 60 + 12, CODE = '012345', st = document.getElementById('st');
 document.getElementById('wait').addEventListener('click', function () { min++; document.getElementById('min').textContent = min + '분'; });
 document.getElementById('ok').addEventListener('click', function () {
   var v = document.getElementById('code').value.replace(/\s/g, '');

@@ -1,6 +1,8 @@
 // 내 서비스에 맞추기: 조건을 한 번 고르면 패턴마다 추천 방식을 한 목록으로 보여 주고, 다 고르면 AI용 디자인 규칙(DESIGN.md)을 만든다
 import { ACTION_AXIS, ANTI_DEFAULTS, PATTERNS, GROUP_ORDER, state, SAMPLE_BY_CONTENT, PARAM_META, findOpt, VISIBLE_AXES, resolve, describeFrom, scorePattern, reasonText, STRENGTH_LABEL, STRENGTH_HINT } from './core.js';
 import { esc } from './draw.js';
+import { motionTokens, motionSection, voiceSection } from './design-md-parts.js';
+import uxData from '../../data/ux.json';
 
 const BASE = (document.body.dataset.base || '/').replace(/\/?$/, '/');
 // 카탈로그 페이지와 같은 이름으로 기억한다. 고른 조건만 쓰고, 고르지 않은 조건은 비워 둔다
@@ -98,6 +100,7 @@ function buildMarkdown(r) {
     ...(state.actionKind ? [`  action: ${state.actionKind}   # ${findOpt('action', state.actionKind).label}`] : []),
     'layout:',
     ...['targetMin', 'fontBase', 'rowHeight', 'space'].map((k, i) => `  ${['target-min', 'font-base', 'row-height', 'spacing'][i]}: ${r.params[k].value}px   # ${describeFrom(r.params[k].from)}`),
+    ...motionTokens(p.skill.id),
     'brand: {}   # 색·서체·로고는 브랜드에서 채운다',
     '---',
     '',
@@ -110,6 +113,8 @@ function buildMarkdown(r) {
     `## ${STRENGTH_LABEL['제약']} — ${STRENGTH_HINT['제약']}`, ...r.rules['제약'].map(line), '',
     `## ${STRENGTH_LABEL['관례']} — ${STRENGTH_HINT['관례']}`, ...r.rules['관례'].map(line), '',
     `## ${STRENGTH_LABEL['예시']}`, ...r.rules['예시'].map(line), '',
+    ...motionSection(p.skill.id),
+    ...voiceSection(uxData.rules),
     '## 패턴별 방식',
     ...PATTERNS.map(pat => {
       const res = scorePattern(pat, sel);

@@ -11,6 +11,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { paramsFor, PARAM } from './params.mjs';
+import { motionTokens, motionSection, voiceSection } from '../../../../src/scripts/design-md-parts.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..');
 const read = f => JSON.parse(readFileSync(join(ROOT, 'data', f), 'utf8'));
@@ -186,6 +187,7 @@ const comp = list.map(p => {
     : neutral ? '조건과 직접 걸리는 근거 없음, 가장 흔한 방식' : chosen.hits.map(reason).join(' / ');
   return `- ${p.name}${p.action && action !== 'none' ? ` (${actionLabel} 기준)` : ''}: ${chosen.o.name} — ${why}`;
 });
+const UX = read('ux.json');
 console.log([
   '---',
   'context:',
@@ -193,6 +195,7 @@ console.log([
   `  action: ${action}   # ${actionLabel}`,
   onSystem ? 'layout:   # 값마다 출처: 규격 > 시스템 > 스킬 권장. 「스킬 권장」은 시스템에 같은 값이 있으면 그 값으로 바꾼다' : 'layout:',
   ...layoutLines,
+  ...motionTokens(sel.skill, onSystem),
   brandLine,
   '---',
   '',
@@ -206,6 +209,8 @@ console.log([
   '## 꼭 지킬 것 — 규격·접근성 기준이 있다', ...rules['제약'].map(line), '',
   '## 보통 이렇게 — 흔히 이렇게 한다. 이유가 있으면 바꿔도 된다', ...rules['관례'].map(line), '',
   '## 참고', ...rules['예시'].map(line), '',
+  ...motionSection(sel.skill),
+  ...voiceSection(UX.rules, decided.copy),
   ...(onSystem ? [
     '## 시스템에 맡긴 것 — 여기 다시 적지 않는다',
     `- 컴포넌트 모양과 상태, 색·글자·모서리·그림자 값은 시스템${system ? `(${sysName(system)})` : ''} 것을 쓴다. 이 파일에 값을 옮겨 적지 않는다. 두 곳에 적으면 한쪽만 낡는다`,

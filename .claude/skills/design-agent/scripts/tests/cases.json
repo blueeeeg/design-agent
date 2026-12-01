@@ -17,6 +17,7 @@
       { "match": "페이지가 가로로", "why": "넘침은 실제 폭이 있어야 잰다" },
       { "match": "칸 밖으로 나가 잘린 글자", "why": "잘림은 실제 크기가 있어야 잰다" },
       { "match": "말줄임(…)으로 잘린 글자", "why": "잘림은 실제 크기가 있어야 잰다" },
+      { "match": "금액이 두 줄로 갈림", "why": "줄바꿈은 실제 폭이 있어야 잰다. 2026-11-26 헤드리스 Chrome으로 좁은 칸의 금액 넷(걸림 셋·nowrap 통과)과 날짜·문장(안 걸림)을 확인" },
       { "match": "24px보다 작은 누를 곳", "why": "누를 곳 크기는 레이아웃으로 잰다" },
       { "match": "이 조건의 최소", "why": "누를 곳 크기는 레이아웃으로 잰다" },
       { "match": "글자에 비해 보이는 높이가 큰", "why": "칩의 보이는 높이는 레이아웃으로 잰다" },
@@ -116,6 +117,21 @@
       "exit": 0,
       "has": ["걸린 것 없음"],
       "not": ["placeholder만 있는 입력", "미리 체크된 동의", "붙여넣기 막기", "소리 나는 자동 재생", "처음부터 열린 창", "링크가 아닌 이동", "확대 막기"]
+    },
+    {
+      "name": "screen-ime-enter",
+      "why": "2026-11-26 더한 검사. Enter를 직접 받아 값을 보내는 textarea(addEventListener)와 onkeydown 속성의 keyCode 13 찾기 칸에 isComposing·229가 없으면 잡는다(Chrome Modern Web Guidance)",
+      "run": ["check-screen.mjs", "scripts/fixtures/ime-enter.html"],
+      "exit": 1,
+      "has": ["[꼭 고칠 것 · 사고 위험] 한글 조합 중 Enter로 보냄", "<textarea#msg>, <input#q>"]
+    },
+    {
+      "name": "screen-ime-enter-ok",
+      "why": "폼 제출에 맡긴 찾기 칸과, 값을 쓰지 않고 click()만 부르는 키보드용 div의 Enter는 잡지 않는다",
+      "run": ["check-screen.mjs", "scripts/fixtures/ime-enter-ok.html"],
+      "exit": 0,
+      "has": ["걸린 것 없음"],
+      "not": ["한글 조합 중 Enter로 보냄"]
     },
     {
       "name": "screen-ai-defaults",

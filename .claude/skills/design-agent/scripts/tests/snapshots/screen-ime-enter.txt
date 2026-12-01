@@ -1,0 +1,6 @@
+$ check-screen.mjs scripts/fixtures/ime-enter.html
+[exit 1]
+검사: .claude/skills/design-agent/scripts/fixtures/ime-enter.html
+해당하는 실패: 사고 위험 1 (이름 뜻과 고치는 순서: references/failures.md)
+- [꼭 고칠 것 · 사고 위험] 한글 조합 중 Enter로 보냄: Enter를 직접 받아 값을 보내는데 입력기가 글자를 조합하는 중인지 보지 않는다. 한글은 Enter로 마지막 글자를 확정해서, 「봬요」를 치고 Enter를 누르면 「봬」까지만 가거나 보낸 뒤 칸에 「요」가 남는다. keydown에서 event.isComposing(옛 브라우저는 keyCode === 229)이면 보내지 않고 돌아간다 (Chrome Modern Web Guidance · IME-safe enter-to-submit)
+    위치: <textarea#msg>, <input#q>

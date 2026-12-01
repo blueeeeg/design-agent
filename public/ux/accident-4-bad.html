@@ -136,7 +136,7 @@ function take(row) {
   last = { row: row, next: row.nextElementSibling };
   row.remove();
   undo.querySelector('.msg').textContent = eul(row.dataset.book) + ' 뺐어요.';
-  undo.hidden = false;
+  undo.hidden = false; var ub = document.getElementById('undo'); if (ub) ub.hidden = false;
   document.querySelector('.empty').hidden = !!list.querySelector('.row');
 }
 var dlg = document.getElementById('dlg'), cur = null;

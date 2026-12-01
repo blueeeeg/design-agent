@@ -140,7 +140,8 @@ function onAct(fn) { document.addEventListener('click', function (ev) { var a = 
 
 var orders = 0;
 function count() { document.getElementById('cnt').textContent = orders + '건'; }
-function doneHtml(no) { return '<h2 class="scr">주문했어요</h2><p>주문 번호 ' + no + '. 내일 오후에 도착해요.</p>'; }
+function doneHtml(no) { return '<h2 class="scr">주문했어요</h2><p>주문 번호 ' + no + '. 내일 오후에 도착해요.</p>' + "<div class=\"acts3\"><button type=\"button\" data-act=\"end\" data-to=\"주문 내역 보기\">주문 내역 보기</button></div><p class=\"result\" role=\"status\" id=\"endst\"></p>"; }
+document.addEventListener('click', function (ev) { var a = ev.target.closest('[data-act="end"]'); if (a) document.getElementById('endst').textContent = '‘' + a.dataset.to + '’ 화면으로 가요(데모는 여기까지).'; });
 B.screens.cart = function () { bView("<h2 class=\"scr\">장바구니</h2><div class=\"row\"><span class=\"name\">프리지아 한 단</span><span>18,000원</span></div><div><button type=\"button\" class=\"primary\" data-act=\"order\">주문서 쓰기</button></div>"); };
 B.screens.checkout = function () { bView("<h2 class=\"scr\">주문서</h2><p class=\"muted\">받는 곳: 꽃길로 12, 2층 · 카드(끝자리 1234)</p><div><button type=\"button\" class=\"primary\" id=\"pay\" data-act=\"pay\">18,000원 결제하기</button></div>"); };
 B.screens.done = function (e, how) {

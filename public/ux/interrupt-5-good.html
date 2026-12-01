@@ -132,13 +132,13 @@ menu();
 main.addEventListener('click', function (e) {
   var b = e.target.closest('.like'); if (!b) return;
   if (liked[b.dataset.v]) { liked[b.dataset.v] = false; menu(); return; }
-  if (logged || asked) { liked[b.dataset.v] = true; menu(b.dataset.v + ' 찜했어요.'); return; }
+  if (logged || asked) { liked[b.dataset.v] = true; menu(eul(b.dataset.v) + ' 찜했어요.'); return; }
   want = b.dataset.v; from = b; sheet.hidden = false; document.getElementById('no').focus();
 });
 var asked = false;
 function done(msg) { sheet.hidden = true; asked = true; liked[want] = true; menu(msg); var t = main.querySelector('[data-v="' + want + '"]'); if (t) t.focus(); }
-document.getElementById('no').addEventListener('click', function () { done(want + ' 찜했어요. 이 기기에만 저장해 둘게요.'); });
-document.getElementById('yes').addEventListener('click', function () { logged = true; done('로그인했어요. ' + want + ' 찜했어요.'); });
+document.getElementById('no').addEventListener('click', function () { done(eul(want) + ' 찜했어요. 이 기기에만 저장해 둘게요.'); });
+document.getElementById('yes').addEventListener('click', function () { logged = true; done('로그인했어요. ' + eul(want) + ' 찜했어요.'); });
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !sheet.hidden) { sheet.hidden = true; if (from) from.focus(); } });</script>
 </body>
 </html>

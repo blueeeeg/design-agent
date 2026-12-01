@@ -141,7 +141,9 @@ document.getElementById('b-reload').addEventListener('click', function () { bDra
 function onAct(fn) { document.addEventListener('click', function (ev) { var a = ev.target.closest('[data-act]'); if (a) fn(a.dataset.act, a, ev); }); }
 
 var picked = '없음', sheet = document.getElementById('sheet'), sheetOpen = false;
-function drawSheet(on) { sheetOpen = on; sheet.hidden = !on; if (on) sheet.querySelector('.dates button').focus(); }
+function drawSheet(on) { var was = sheetOpen; sheetOpen = on; sheet.hidden = !on; if (on) sheet.querySelector('.dates button').focus(); else if (was) { var o = document.querySelector('[data-act="open"]'); if (o) o.focus(); } }
+// 시트가 열려 있는 동안 Tab은 시트 안에서 돈다
+sheet.addEventListener('keydown', function (e) { if (e.key !== 'Tab') return; var bs = sheet.querySelectorAll('button'), f = bs[0], l = bs[bs.length - 1]; if (e.shiftKey && document.activeElement === f) { e.preventDefault(); l.focus(); } else if (!e.shiftKey && document.activeElement === l) { e.preventDefault(); f.focus(); } });
 B.screens.list = function () { drawSheet(false); bView('<h2 class="scr">모임 목록</h2><p>수요 독서 모임, 동네 걷기 모임</p>'); };
 B.screens.meet = function (e) { bView("<h2 class=\"scr\">수요 독서 모임</h2><p class=\"muted\">고른 날짜: <b id=\"picked\">없음</b></p><div><button type=\"button\" class=\"primary\" data-act=\"open\">날짜 고르기</button></div>"); document.getElementById('picked').textContent = picked; drawSheet(!!e.data.sheet); };
 // 시트를 화면 상태로만 연다. 기록이 없어 뒤로 가기가 상세를 떠나 목록으로 간다

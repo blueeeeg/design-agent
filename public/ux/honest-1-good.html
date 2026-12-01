@@ -37,7 +37,7 @@ dialog h2 { margin: 0 0 4px; font-size: 15px; }
 dialog p { margin: 0 0 12px; }
 .acts { display: flex; justify-content: flex-end; gap: 8px; }
 [hidden] { display: none !important; }
-form { display: grid; gap: 10px; } .field { display: grid; gap: 4px; } .field > label { font-size: 13px; color: #14212b; font-weight: 600; } input[type="tel"], input[type="email"], input[type="text"] { font: inherit; color: #14212b; padding: 6px 10px; border: 1px solid #7f8d97; border-radius: 6px; width: 100%; } input::placeholder { color: #8a979f; } .hint { margin: 0; font-size: 12px; color: #5a6974; } .err { margin: 0; color: #b83a26; font-size: 13px; } input[aria-invalid="true"] { border-color: #b83a26; } .ok { margin: 0; color: #0e6b6b; font-size: 13px; } .ok:empty, .err:empty { display: none; } .need { font-weight: 400; font-size: 12px; color: #5a6974; } label.chk { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: start; padding: 6px 0; border-top: 1px solid #e3e8ec; color: #14212b; font-size: 14px; } .chk input { margin-top: 4px; } .tag { font-size: 12px; color: #5a6974; } .sum { display: flex; justify-content: space-between; font-weight: 600; }</style>
+form { display: grid; gap: 10px; } .field { display: grid; gap: 4px; } .field > label { display: block; font-size: 13px; color: #14212b; font-weight: 600; } input[type="tel"], input[type="email"], input[type="text"] { font: inherit; color: #14212b; padding: 6px 10px; border: 1px solid #7f8d97; border-radius: 6px; width: 100%; } input::placeholder { color: #8a979f; } .hint { margin: 0; font-size: 12px; color: #5a6974; } .err { margin: 0; color: #b83a26; font-size: 13px; } input[aria-invalid="true"] { border-color: #b83a26; } .ok { margin: 0; color: #0e6b6b; font-size: 13px; } .ok:empty, .err:empty { display: none; } .need { font-weight: 400; font-size: 12px; color: #5a6974; } .acts3 { display: flex; flex-wrap: wrap; gap: 8px; } label.chk { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: start; padding: 6px 0; border-top: 1px solid #e3e8ec; color: #14212b; font-size: 14px; } .chk input { margin-top: 4px; } .tag { font-size: 12px; color: #5a6974; } .sum { display: flex; justify-content: space-between; font-weight: 600; }</style>
 </head>
 <body>
 <div class="app">
@@ -130,6 +130,7 @@ var care = document.getElementById('care'), mkt = document.getElementById('mkt')
 function total() { return 18000 + (care.checked ? 2900 : 0); }
 function draw() { document.getElementById('total').textContent = total().toLocaleString('ko-KR') + '원'; }
 care.addEventListener('change', draw);
+agree.addEventListener('change', function () { if (agree.checked) err.textContent = ''; });
 document.getElementById('pay').addEventListener('click', function () {
   ok.textContent = '';
   if (!agree.checked) { err.textContent = '주문 내용 확인에 동의해야 결제할 수 있어요.'; agree.focus(); return; }

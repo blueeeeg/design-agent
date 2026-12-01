@@ -1,4 +1,4 @@
-# 인계 (처음 2026-10-28, 마지막 갱신 2026-11-12)
+# 인계 (처음 2026-10-28, 마지막 갱신 2026-11-26)
 
 다른 폴더에서 열었던 세션에서 시작한 작업을 이 폴더로 옮겼다. 이 문서만 읽고 이어갈 수 있게 정리한다.
 
@@ -193,6 +193,13 @@
   - 스토어 평가 요청은 쓰는 곳(fits)을 비우고 피하는 곳만 둬서 점수로 1등이 되지 않는다. 「모바일」에 걸면 모바일 웹에도 추천돼서다. 스킬이 「앱인가요?」로 묻는다
   - 그림 속 앱 글은 해요체다(지금 있는 그림·UX 데모와 같다). 사이트가 하는 말(합니다체)과 갈래가 달라 `CLAUDE.md` 글쓰기와 `design-rules.json` `decided.copy`에 적었다
   - 남은 것: Apple HIG 권한·평가 원문(스크립트로 그려져 못 읽음), 갤러리 CASES(`refs-private/build_gallery.py`), 패턴에서 UX 기준으로 가는 누를 수 있는 링크(`elements.json`에 `ux` 칸과 그리기가 필요), 새 패턴의 실제 화면 예시
+- 2026-11-26: 조사 두 번째 점검(`research-check`, 결과는 `research/README.md` 「점검 기록」·「후보(2026-11-26)」). 사용자가 「추천할 만한 것」을 골라 넣었다
+  - DESIGN.md 초안에 `motion:` 토큰(state-change·surface-enter·surface-exit)과 「움직임」「화면 글」 섹션. DESIGN.md 규격이 2026-11-17에 Motion·Voice 섹션을 합쳤다. 줄은 `src/scripts/design-md-parts.js` 한 곳에서 만들고 스킬 `recommend.mjs`와 사이트 /plan/(`plan.js`)이 같이 쓴다. 매일 쓴다면 메뉴·시트가 열 때 움직이지 않는다(jakub.kr better-motion). 「화면 글」은 `data/ux.json` 글-1~3과 `design-rules.json` `decided.copy`(없으면 채울 곳)
+  - UX 기준 입력-13(한글 조합 중 Enter로 보내지 않기, 꼭), 입력-14(고치면 오류를 바로 지우기, 권장), 입력-15(공백·하이픈 받아 주기, 권장). 규칙 67 → 70개, 데모 140개. 근거는 Chrome Modern Web Guidance·GOV.UK 원문(`research/ux-rules.md` 출처 주소). 오류를 띄우는 시점은 패턴 「입력 확인 시점」이 이미 조건별로 고르니 규칙으로 만들지 않았다. 입력-14는 GOV.UK(제출할 때만 검사)와 부딪혀 서버가 다시 그리는 폼을 예외로 적었다
+  - 새 검사 「한글 조합 중 Enter로 보냄」(`check-screen.mjs`, 꼭, 사고 위험): Enter를 본 줄부터 세 줄 안에서 값을 쓰거나 보내는데 isComposing·229·composition 이벤트가 없을 때. 처음에는 400자를 봐서 관리자 예시(숫자 칸 Enter 저장)의 아래쪽 다른 함수 `.value`까지 읽고 오판했다. 시험 화면 `fixtures/ime-enter.html`·`ime-enter-ok.html`
+  - 새 검사 「금액이 두 줄로 갈림」(`visual-audit.js`, 브라우저에서만, 권장): 글 전체가 금액 하나인 요소가 두 줄이 될 때. 「3,200,000<small>원</small>」처럼 나눠 쓴 것도 부모까지 보고, 글자 크기가 달라도 한 줄이면 세로로 겹치는 것으로 가른다. 헤드리스 Chrome(`--dump-dom`)으로 좁은 칸에서 확인했다(StyleSeed에서 생각을 얻음)
+  - 사실 고치기(`SOURCES.md`): 찐망고 457곳·2,232개, Mobbin·Refero MCP 조건, Page Flows 가격
+  - `npm run check` 통과(UX 카드 70, 자동 검사로 본 데모 쌍 22), `npm run test:skill` 68개 통과
 
 ## 정한 것과 이유
 
@@ -299,6 +306,12 @@
    - 다시 만든 화면에서 링크·입력칸 수가 줄면 실패(Hallmark)
    - AI 기본값마다 고치기 전·후 짝 예시(Kill AI Slop)
    - 글자 200%·확대 200%에서 버튼 잘림(giting hangul-wrap, 브라우저에서만)
+16. **조사 점검(2026-11-26)에서 미룬 것** — 자세한 것은 `research/README.md`
+   - 「불러오는 동안」 실패 처리: 진행 막대·로딩이 실패하면 「Loading」 대신 오류를 알리고 바쁨 상태를 푼다(Carbon v11.121.0). 로딩 중인 버튼은 disabled로 초점을 빼앗지 않는다(Primer)
+   - 단계 표시: 실제 단계를 모두 보이고 끝낸 단계로 돌아갈 수 있게, 약 5초가 넘으면 문구를 바꾼다(Baymard Progress Indicators, 2026-11-12). 「신청 뒤 진행 상태」·누른 뒤 규칙 근거
+   - 움직임의 한 프레임 튐 재기(StyleSeed #132), 디자인 시스템 7곳 실측값과 우리 기본 크기 견주기(StyleSeed #147)
+   - 그리기 전 빠진 상황 점검 목록(craft의 다섯 묶음, 「다른 사람이 이미 처리함」「보는 사이 바뀜」), 방식 추천에 「무엇이 바뀌면 추천이 바뀌나」(interaction-design-skills), 고친 것을 규칙으로 남길 때 이유를 못 들었으면 「추정」(learn-taste)
+   - MCP 서버가 스킬을 실어 보내는 기능(공개 베타, 2026-11-24)으로 design-agent 나눠 주기
 
 ## 알려진 문제
 

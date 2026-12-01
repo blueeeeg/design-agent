@@ -794,7 +794,7 @@ function visualAudit(doc, win, depth = 0) {
 
   // ---- 넘침·잘림: 레이아웃을 계산하는 브라우저에서만(jsdom은 크기가 0) ----
   let overflowX = 0;
-  const wide = [], clipped = [], targets = [], tightInset = [], nearAligned = [], fatRows = [], inventedMarks = [];
+  const wide = [], clipped = [], amountWrap = [], targets = [], tightInset = [], nearAligned = [], fatRows = [], inventedMarks = [];
   let ellipsis = 0;
   if (layout) {
     const vw = doc.documentElement.clientWidth || win.innerWidth;
@@ -812,6 +812,19 @@ function visualAudit(doc, win, depth = 0) {
       const s = cs(el);
       if (!/hidden|clip/.test(`${s.overflow} ${s.overflowX}`) || el.scrollWidth <= el.clientWidth + 1 || srOnly(el)) return;
       if (s.textOverflow === 'ellipsis') ellipsis++; else clipped.push({ sample: (el.textContent || '').trim().slice(0, 20) });
+    });
+    // 금액이 두 줄로 갈림: 글 전체가 금액 하나(「+3,200,000원」, 「₩12,000」, 「1.5만 원」)인데 줄이 바뀌어 숫자와 「원」이 나뉜다
+    // 「3,200,000<small>원</small>」처럼 나눠 쓴 것도 보려고 글자를 가진 요소의 부모까지 본다. 글자 크기가 달라도 한 줄이면 세로로 겹친다
+    // StyleSeed 화면 결함 측정(amount-wrap, 2026-11-11)에서 생각을 얻었다(2026-11-26)
+    const AMOUNT = /^[+\-−]?\s*₩?\s*(\d{1,3}(,\d{3})+|\d+)(\.\d+)?\s*(원|만\s*원|억\s*원|천\s*원)?$/;
+    const amountText = el => (el.textContent || '').replace(/\s+/g, ' ').trim();
+    const isAmount = t => t.length <= 24 && AMOUNT.test(t) && (/[원₩]/.test(t) || /\d,\d{3}/.test(t));
+    const amountEls = new Set(textEls.flatMap(el => [el, el.parentElement]).filter(el => el && el !== doc.body && isAmount(amountText(el))));
+    amountEls.forEach(el => {
+      if ([...amountEls].some(o => o !== el && o.contains(el)) || el.querySelector('br') || srOnly(el)) return;
+      const rg = doc.createRange(); rg.selectNodeContents(el);
+      const rs = [...rg.getClientRects()].filter(q => q.width > 0 && q.height > 0);
+      if (rs.length > 1 && Math.max(...rs.map(q => q.top)) >= Math.min(...rs.map(q => q.bottom)) - 1 && amountWrap.length < 5) amountWrap.push({ sample: amountText(el) });
     });
 
     // 누를 곳의 실제 크기. 문장 안 링크는 WCAG 2.5.8 예외라 뺀다
@@ -982,6 +995,7 @@ function visualAudit(doc, win, depth = 0) {
     overflowX,
     wide,
     clipped,
+    amountWrap,
     ellipsis,
     targets,
     tightInset,
@@ -1098,6 +1112,7 @@ function visualJudge(r, cond) {
   // 넘침·잘림(브라우저에서만)
   if (r.overflowX > 1) say('여백·모양', '꼭', `페이지가 가로로 ${r.overflowX}px 넘친다(WCAG 2.2 1.4.10). 넘친 것: ${(r.wide || []).map(w => `<${w.tag}${w.cls ? '.' + w.cls : ''}> ${w.over}px`).join(', ') || '?'}`, 'hard');
   if ((r.clipped || []).length) say('여백·모양', '권장', `칸 밖으로 나가 잘린 글자 ${r.clipped.length}개(말줄임 표시 없음): ${list(r.clipped)}. 칸을 늘리거나 줄바꿈을 허용한다`, 'hard');
+  if ((r.amountWrap || []).length) say('여백·모양', '권장', `금액이 두 줄로 갈림 ${r.amountWrap.length}개: ${list(r.amountWrap)}. 숫자와 「원」이 다른 줄에 있으면 금액을 잘못 읽는다. 금액에 white-space: nowrap을 주고, 좁은 폭에서는 이름 쪽이 줄을 바꾸게 한다`, 'hard');
   if (r.ellipsis >= 10) say('여백·모양', '확인', `말줄임(…)으로 잘린 글자 ${r.ellipsis}개. 다 볼 방법(펼치기, 목록 보기)이 있는지 본다`, 'hard');
   // 누를 곳 크기(브라우저에서만): 24px 미만은 WCAG 2.2 2.5.8(AA, 간격 예외가 있다), 조건의 최소보다 작은 것은 따로
   const targets = r.targets || [], minT = cond?.targetMin || 24;

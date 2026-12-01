@@ -188,8 +188,8 @@ pair('accident-2', '사고-2 확인 창이 무엇이 사라지는지 말하나',
 <div class="app">
   ${bar('프로젝트 폴더', '2개')}
   <div class="main" id="list">
-    <div class="row"><span class="name">2026 하반기 <span class="muted">· 파일 12개</span></span><button type="button" class="del">지우기</button></div>
-    <div class="row"><span class="name">2026 상반기 <span class="muted">· 파일 30개</span></span><button type="button" disabled>지우기</button></div>
+    <div class="row" data-name="2026 하반기" data-n="12"><span class="name">2026 하반기 <span class="muted">· 파일 12개</span></span><button type="button" class="del">지우기</button></div>
+    <div class="row" data-name="2026 상반기" data-n="30"><span class="name">2026 상반기 <span class="muted">· 파일 30개</span></span><button type="button" class="del">지우기</button></div>
     <p class="result" role="status"></p>
   </div>
 </div>
@@ -201,12 +201,14 @@ pair('accident-2', '사고-2 확인 창이 무엇이 사라지는지 말하나',
   script: `
 // 이 창을 보려는 데모라 창이 열린 채로 시작한다. 화면 파일에는 닫아 두고 스크립트로 연다(들어오자마자 뜨는 창은 방해-1의 나쁜 예라서)
 var dlg = document.getElementById('dlg'); dlg.show(); scrim.hidden = false; dlg._o = {}; openDlg = dlg;
-document.querySelector('.del').addEventListener('click', function (e) { openDialog(dlg, e.currentTarget); });
-document.getElementById('no').addEventListener('click', function () { closeDialog(dlg, document.querySelector('.del')); });
+var cur = document.querySelector('.row');
+function fill() { ${bad ? '' : "dlg.querySelector('h2').textContent = '‘' + cur.dataset.name + '’ 폴더를 지울까요?'; dlg.querySelector('p').textContent = '안의 파일 ' + cur.dataset.n + '개도 함께 지워져요. 지운 뒤에는 되돌릴 수 없어요.';"} }
+document.getElementById('list').addEventListener('click', function (e) { var b = e.target.closest('.del'); if (!b) return; cur = b.closest('.row'); fill(); openDialog(dlg, b); });
+document.getElementById('no').addEventListener('click', function () { closeDialog(dlg, cur.querySelector('.del')); });
 document.getElementById('yes').addEventListener('click', function () {
-  document.querySelector('.del').closest('.row').remove();
-  document.querySelector('.result').textContent = '‘2026 하반기’ 폴더와 안의 파일 12개를 지웠어요.';
-  closeDialog(dlg, document.querySelector('.reset'));
+  cur.remove();
+  document.querySelector('.result').textContent = '‘' + cur.dataset.name + '’ 폴더와 안의 파일 ' + cur.dataset.n + '개를 지웠어요.';
+  closeDialog(dlg, document.querySelector('.del') || document.querySelector('.reset'));
 });`,
 }));
 
@@ -266,7 +268,7 @@ function take(row) {
   last = { row: row, next: row.nextElementSibling };
   row.remove();
   undo.querySelector('.msg').textContent = eul(row.dataset.book) + ' 뺐어요.';
-  undo.hidden = false;
+  undo.hidden = false; var ub = document.getElementById('undo'); if (ub) ub.hidden = false;
   document.querySelector('.empty').hidden = !!list.querySelector('.row');
 }
 ${bad ? `var dlg = document.getElementById('dlg'), cur = null;
@@ -278,7 +280,7 @@ document.getElementById('undo').addEventListener('click', function () {
   list.insertBefore(last.row, last.next && last.next.parentNode === list ? last.next : list.querySelector('.empty'));
   undo.querySelector('.msg').textContent = eul(last.row.dataset.book) + ' 되돌렸어요.';
   document.querySelector('.empty').hidden = true;
-  last.row.querySelector('.out').focus(); last = null;
+  document.getElementById('undo').hidden = true; last.row.querySelector('.out').focus(); last = null;
 });`}`,
 }));
 
@@ -413,13 +415,13 @@ pair('visible-1', '할 일-1 첫 화면에 지금 상태', (bad, title) => page(
     ${FILES.map(f => `<div class="row" data-f="${f}"><span class="name">${f}</span>${FAILED.has(f) ? '<span class="fail">올리지 못함</span>' : '<span class="ok-t">올림</span>'}</div>`).join('\n    ')}
     ${bad ? '__STATE__' : ''}
   </div>
-</div>`.replace('__STATE__', `<div class="state" id="state"><span id="state-t"><b>10개 중 2개를 올리지 못했어요.</b> 영상 파일이 20MB를 넘어요. 줄인 파일로 다시 올리면 돼요.</span><button type="button" id="retry">다시 올리기</button></div>`),
+</div>`.replace('__STATE__', `<div class="state" id="state" tabindex="-1"><span id="state-t" role="status"><b>10개 중 2개를 올리지 못했어요.</b> 영상 파일이 20MB를 넘어요. 줄인 파일로 다시 올리면 돼요.</span><button type="button" id="retry">줄인 파일 골라 다시 올리기</button></div>`),
   script: `
 document.getElementById('retry').addEventListener('click', function (e) {
   document.querySelectorAll('.fail').forEach(function (x) { x.className = 'ok-t'; x.textContent = '올림'; });
   var s = document.getElementById('state'); s.className = 'state ok';
   document.getElementById('state-t').innerHTML = '<b>10개를 모두 올렸어요.</b>';
-  e.currentTarget.remove();
+  e.currentTarget.remove(); s.focus();
 });`,
 }));
 
@@ -527,10 +529,16 @@ f.querySelector('button[type="submit"]').addEventListener('click', function (e) 
   e.preventDefault(); ok.textContent = '';
   var v = inp.value.trim();
   if (v && v.length <= 20) { ${bad ? '' : "inp.removeAttribute('aria-invalid'); document.getElementById('err').hidden = true; "}ok.textContent = ro(v) + ' 저장했어요.'; return; }
-  ${bad ? `var t = document.querySelector('.toast'); t.hidden = false; clearTimeout(t._h); t._h = setTimeout(function () { t.hidden = true; }, 2500);` : `var err = document.getElementById('err');
-  err.textContent = v ? '이름은 20자까지 쓸 수 있습니다. 지금 ' + v.length + '자입니다. 줄인 뒤 다시 저장하면 됩니다.' : '모임 이름을 써야 저장할 수 있습니다.';
-  err.hidden = false; inp.setAttribute('aria-invalid', 'true'); inp.focus();`}
-});`,
+  ${bad ? `var t = document.querySelector('.toast'); t.hidden = false; clearTimeout(t._h); t._h = setTimeout(function () { t.hidden = true; }, 2500);` : `say(v); inp.focus();`}
+});${bad ? '' : `
+function say(v) {
+  var err = document.getElementById('err');
+  if (v && v.length <= 20) { err.hidden = true; inp.removeAttribute('aria-invalid'); return; }
+  err.textContent = v ? '이름은 20자까지 쓸 수 있어요. 지금 ' + v.length + '자예요. 줄인 뒤 다시 저장해 주세요.' : '모임 이름을 써야 저장할 수 있어요.';
+  err.hidden = false; inp.setAttribute('aria-invalid', 'true');
+}
+// 한 번 알린 뒤에는 칠 때마다 다시 본다(입력-14)
+inp.addEventListener('input', function () { if (inp.getAttribute('aria-invalid') === 'true') say(inp.value.trim()); });`}`,
 }));
 
 // ---------- 글-1: 버튼 이름은 하는 일을 ----------
@@ -582,8 +590,11 @@ pair('words-2', '글-2 한 화면 안의 말투', (bad, title) => page({
 // 글은 해요체 하나. 가격·가게·사람 이름은 지어낸 것이다
 // 데모 조작 줄(점선): 데모를 되돌리거나 흉내 내는 버튼. 데모 속 화면의 일부가 아니다
 const CTL_CSS = `.demo-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 6px 12px; background: #f3f6f7; border-bottom: 1px dashed #b9c4cc; font-size: 12px; color: #5a6974; } .demo-ctl button { font-size: 12px; padding: 2px 10px; } .demo-ctl b { color: #14212b; }`;
+// 데모가 끝나는 화면에 다음 길 하나를 둔다(길-4). 누르면 어디로 가는지만 알린다
+const END_HTML = (label, cls = '') => `<div class="acts3"><button type="button"${cls ? ` class="${cls}"` : ''} data-act="end" data-to="${label}">${label}</button></div><p class="result" role="status" id="endst"></p>`;
+const END_JS = `document.addEventListener('click', function (ev) { var a = ev.target.closest('[data-act="end"]'); if (a) document.getElementById('endst').textContent = '‘' + a.dataset.to + '’ 화면으로 가요(데모는 여기까지).'; });`;
 const ctl = inner => `<div class="demo-ctl" role="group" aria-label="데모 조작">${inner}</div>`;
-const FORM_CSS = `form { display: grid; gap: 10px; } .field { display: grid; gap: 4px; } .field > label { font-size: 13px; color: #14212b; font-weight: 600; } input[type="tel"], input[type="email"], input[type="text"] { font: inherit; color: #14212b; padding: 6px 10px; border: 1px solid #7f8d97; border-radius: 6px; width: 100%; } input::placeholder { color: #8a979f; } .hint { margin: 0; font-size: 12px; color: #5a6974; } .err { margin: 0; color: #b83a26; font-size: 13px; } input[aria-invalid="true"] { border-color: #b83a26; } .ok { margin: 0; color: #0e6b6b; font-size: 13px; } .ok:empty, .err:empty { display: none; } .need { font-weight: 400; font-size: 12px; color: #5a6974; }`;
+const FORM_CSS = `form { display: grid; gap: 10px; } .field { display: grid; gap: 4px; } .field > label { display: block; font-size: 13px; color: #14212b; font-weight: 600; } input[type="tel"], input[type="email"], input[type="text"] { font: inherit; color: #14212b; padding: 6px 10px; border: 1px solid #7f8d97; border-radius: 6px; width: 100%; } input::placeholder { color: #8a979f; } .hint { margin: 0; font-size: 12px; color: #5a6974; } .err { margin: 0; color: #b83a26; font-size: 13px; } input[aria-invalid="true"] { border-color: #b83a26; } .ok { margin: 0; color: #0e6b6b; font-size: 13px; } .ok:empty, .err:empty { display: none; } .need { font-weight: 400; font-size: 12px; color: #5a6974; } .acts3 { display: flex; flex-wrap: wrap; gap: 8px; }`;
 const SHEET_CSS = `.sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: grid; gap: 8px; padding: 14px 16px 16px; border-top: 1px solid #b9c4cc; border-radius: 12px 12px 0 0; background: #fff; box-shadow: 0 -6px 18px rgba(20, 33, 43, .15); } .sheet h2 { margin: 0; font-size: 15px; } .sheet p { margin: 0; } .sheet .acts { justify-content: flex-start; flex-wrap: wrap; }`;
 const won = n => `${n.toLocaleString('ko-KR')}원`;
 const BREADS = [['소금빵', 3200, '버터를 넣고 돌돌 말아 겉에 소금을 뿌려 구웠어요.'], ['우유 식빵', 4800, '우유로만 반죽해 결이 부드러워요.'], ['무화과 깜빠뉴', 6500, '말린 무화과를 듬뿍 넣었어요.']];
@@ -648,6 +659,7 @@ pay.addEventListener('click', function () {
 }));
 
 // ---------- 입력-1: 보이는 레이블 ----------
+const AC1 = { nm: 'name', tel: 'tel', ph: 'tel', mail: 'email', org: 'organization' };
 const JOIN = [['nm', '이름', 'text', '김하늘', ''], ['tel', '휴대폰 번호', 'tel', '', '010-1234-5678'], ['mail', '이메일', 'email', '', 'name@example.com']];
 pair('input-1', '입력-1 보이는 레이블', (bad, title) => page({
   title, style: FORM_CSS,
@@ -657,8 +669,8 @@ pair('input-1', '입력-1 보이는 레이블', (bad, title) => page({
   <div class="main">
     <form novalidate>
       ${JOIN.map(([id, l, t, v, ex]) => bad
-        ? `<input type="${t}" id="${id}" placeholder="${l}"${v ? ` value="${v}"` : ''}>`
-        : `<div class="field"><label for="${id}">${l}</label><input type="${t}" id="${id}"${v ? ` value="${v}"` : ''}${ex ? ` aria-describedby="${id}-h"` : ''}>${ex ? `<p class="hint" id="${id}-h">예: ${ex}</p>` : ''}</div>`).join('\n      ')}
+        ? `<input type="${t}" id="${id}" autocomplete="${AC1[id]}" placeholder="${l}"${v ? ` value="${v}"` : ''}>`
+        : `<div class="field"><label for="${id}">${l}</label><input type="${t}" id="${id}" autocomplete="${AC1[id]}"${v ? ` value="${v}"` : ''}${ex ? ` aria-describedby="${id}-h"` : ''}>${ex ? `<p class="hint" id="${id}-h">예: ${ex}</p>` : ''}</div>`).join('\n      ')}
       <div><button type="button" class="primary" id="go">가입 신청</button></div>
       <p class="ok" role="status"></p>
     </form>
@@ -720,6 +732,8 @@ document.getElementById('copy').addEventListener('click', function () {
   var done = false; try { done = document.execCommand('copy'); } catch (x) {}
   ok.textContent = done ? '코드를 복사했어요. 아래 칸에 붙여넣어 보세요.' : '코드를 골라 두었어요. 복사(⌘C·Ctrl+C)한 뒤 아래 칸에 붙여넣어 보세요.';
 });
+// 한 번 알린 칸은 고치는 동안 다시 보고, 맞으면 바로 지운다(입력-14)
+inv.addEventListener('input', function () { if (inv.getAttribute('aria-invalid') === 'true' && inv.value.trim().toUpperCase() === 'MOIM-7F3K-92QD') { err.textContent = ''; inv.removeAttribute('aria-invalid'); } });
 document.getElementById('join').addEventListener('click', function () {
   ok.textContent = '';
   if (inv.value.trim().toUpperCase() === 'MOIM-7F3K-92QD') { err.textContent = ''; inv.removeAttribute('aria-invalid'); ok.textContent = '‘수요 독서 모임’에 들어왔어요.'; return; }
@@ -749,7 +763,8 @@ var nm = document.getElementById('nm'), ph = document.getElementById('ph'), go =
 function digits() { return ph.value.replace(/\\D/g, ''); }
 function check() { return nm.value.trim() && /^01\\d{9}$/.test(digits()); }
 ${bad ? `function sync() { var valid = check(); go.disabled = !valid; }
-nm.addEventListener('input', sync); ph.addEventListener('input', sync);` : `function say(inp, msg) { document.getElementById(inp.id + '-e').textContent = msg; if (msg) inp.setAttribute('aria-invalid', 'true'); else inp.removeAttribute('aria-invalid'); }`}
+nm.addEventListener('input', sync); ph.addEventListener('input', sync);` : `[nm, ph].forEach(function (inp) { inp.addEventListener('input', function () { if (inp.getAttribute('aria-invalid') === 'true' && (inp === nm ? nm.value.trim() : /^01\\d{9}$/.test(digits()))) say(inp, ''); }); });
+function say(inp, msg) { document.getElementById(inp.id + '-e').textContent = msg; if (msg) inp.setAttribute('aria-invalid', 'true'); else inp.removeAttribute('aria-invalid'); }`}
 go.addEventListener('click', function (e) {
   e.preventDefault(); ok.textContent = '';
   ${bad ? '' : `var n = 11 - digits().length;
@@ -769,13 +784,15 @@ pair('input-5', '입력-5 필수와 선택 표시', (bad, title) => page({
   ${bar('동네 책 나눔', '참가 신청')}
   <div class="main">
     <form novalidate>
-      ${APPLY.map(([id, l, t, need]) => `<div class="field"><label for="${id}">${l}${bad ? '' : ` <span class="need">${need ? '[필수]' : '[선택]'}</span>`}</label><input type="${t}" id="${id}"${need ? ` aria-describedby="${id}-e"` : ''}>${need ? `<p class="err" id="${id}-e"></p>` : ''}</div>`).join('\n      ')}
+      ${APPLY.map(([id, l, t, need]) => `<div class="field"><label for="${id}">${l}${bad ? '' : ` <span class="need">${need ? '[필수]' : '[선택]'}</span>`}</label><input type="${t}" id="${id}"${AC1[id] ? ` autocomplete="${AC1[id]}"` : ''}${need ? ` aria-describedby="${id}-e"` : ''}>${need ? `<p class="err" id="${id}-e"></p>` : ''}</div>`).join('\n      ')}
       <div><button type="button" class="primary" id="go">신청하기</button></div>
       <p class="ok" role="status"></p>
     </form>
   </div>
 </div>`,
   script: `
+// 한 번 알린 칸은 고치는 동안 다시 보고, 맞으면 바로 지운다(입력-14)
+document.addEventListener('input', function (e) { var inp = e.target; if (inp.getAttribute('aria-invalid') === 'true' && inp.value.trim()) { document.getElementById(inp.id + '-e').textContent = ''; inp.removeAttribute('aria-invalid'); } });
 document.getElementById('go').addEventListener('click', function () {
   var ok = document.querySelector('.ok'), first = null; ok.textContent = '';
   [['nm', '이름을 써 주세요.'], ['ph', '휴대폰 번호를 써 주세요.']].forEach(function (x) {
@@ -982,8 +999,8 @@ ${ctl('<button type="button" id="ff">10초 보내기</button>')}
 ${bad ? '' : `<div class="scrim" hidden></div>
 <dialog id="dlg" aria-labelledby="dlg-t">
   <h2 id="dlg-t">좌석을 더 잡아 둘까요?</h2>
-  <p>20초 뒤에 잡아 둔 좌석이 풀려요.</p>
-  <div class="acts"><button type="button" id="no">그만 고르기</button><button type="button" id="yes" class="primary" autofocus>30초 늘리기</button></div>
+  <p><span id="dlg-left">20</span>초 뒤에 잡아 둔 좌석이 풀려요.</p>
+  <div class="acts"><button type="button" id="no">늘리지 않기</button><button type="button" id="yes" class="primary" autofocus>30초 늘리기</button></div>
 </dialog>`}`,
   script: `
 // 데모가 화면에 보일 때부터 센다(아래로 내려와 보기 전에 끝나지 않게)
@@ -992,9 +1009,9 @@ function draw() { var l = Math.max(left, 0); document.getElementById('left').tex
 function tick(n) {
   if (ended) return;
   left -= n; draw();
-  ${bad ? '' : `if (left <= 20 && left > 0 && !warned) { warned = true; openDialog(document.getElementById('dlg'), document.getElementById('more')); }`}
+  ${bad ? '' : `if (left <= 20 && left > 0 && !warned) { warned = true; document.getElementById('dlg-left').textContent = left; openDialog(document.getElementById('dlg'), document.getElementById('more')); }`}
   if (left <= 0) {
-    ended = true; clearInterval(t);${bad ? '' : ' if (openDlg) closeDialog(openDlg, next);'}
+    ended = true; clearInterval(t);${bad ? '' : ' if (openDlg) closeDialog(openDlg, next); document.getElementById(\'more\').hidden = true;'}
     document.getElementById('seat').remove(); next.disabled = true;
     document.getElementById('hold').textContent = '시간이 지나 좌석이 풀렸어요. 처음부터 다시 골라 주세요.';
   }
@@ -1003,8 +1020,8 @@ function begin() { if (!t && !ended) t = setInterval(function () { tick(1); }, 1
 if (window.IntersectionObserver) new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) begin(); }).observe(document.querySelector('.main'));
 else begin();
 document.getElementById('ff').addEventListener('click', function () { begin(); tick(10); });
-next.addEventListener('click', function () { if (ended) return; ended = true; clearInterval(t); res.textContent = '결제 화면으로 넘어갔어요.'; });
-${bad ? '' : `function extend() { left += 30; warned = false; draw(); res.textContent = '30초 늘렸어요.'; }
+next.addEventListener('click', function () { if (ended) return; ended = true; clearInterval(t); res.textContent = '결제 화면으로 넘어갔어요.';${bad ? '' : " document.getElementById('more').hidden = true;"} });
+${bad ? '' : `function extend() { if (ended) return; left += 30; warned = false; draw(); res.textContent = '30초 늘렸어요.'; }
 document.getElementById('more').addEventListener('click', extend);
 document.getElementById('yes').addEventListener('click', function () { extend(); closeDialog(document.getElementById('dlg')); });
 document.getElementById('no').addEventListener('click', function () { closeDialog(document.getElementById('dlg')); });`}`,
@@ -1187,6 +1204,7 @@ var care = document.getElementById('care'), mkt = document.getElementById('mkt')
 function total() { return 18000 + (care.checked ? 2900 : 0); }
 function draw() { document.getElementById('total').textContent = total().toLocaleString('ko-KR') + '원'; }
 care.addEventListener('change', draw);
+agree.addEventListener('change', function () { if (agree.checked) err.textContent = ''; });
 document.getElementById('pay').addEventListener('click', function () {
   ok.textContent = '';
   if (!agree.checked) { err.textContent = '주문 내용 확인에 동의해야 결제할 수 있어요.'; agree.focus(); return; }
@@ -1260,7 +1278,7 @@ document.getElementById('no').addEventListener('click', function () { close('');
 const STAYS = [['숲속 오두막', 59000, 15000, 8400], ['바닷가 작은 방', 72000, 12000, 9600]];
 pair('honest-4', '속임-4 처음 보인 가격과 낼 가격', (bad, title) => page({
   title,
-  style: `.stay { display: grid; gap: 2px; } .price { font-weight: 600; } .bill { display: grid; gap: 4px; padding: 10px 12px; border: 1px solid #e3e8ec; border-radius: 8px; } .bill div { display: flex; justify-content: space-between; } .bill .tot { padding-top: 4px; border-top: 1px solid #e3e8ec; font-weight: 700; } .acts3 { display: flex; flex-wrap: wrap; gap: 8px; }`,
+  style: `#list { display: grid; gap: 8px; } .stay { display: grid; gap: 2px; } .price { font-weight: 600; } .bill { display: grid; gap: 4px; padding: 10px 12px; border: 1px solid #e3e8ec; border-radius: 8px; } .bill div { display: flex; justify-content: space-between; } .bill .tot { padding-top: 4px; border-top: 1px solid #e3e8ec; font-weight: 700; } .acts3 { display: flex; flex-wrap: wrap; gap: 8px; }`,
   body: `
 <div class="app">
   ${bar('주말 숙소', '11월 22일 1박')}
@@ -1323,7 +1341,7 @@ ${bad ? '' : `<div class="scrim" hidden></div>
   script: `
 var n = 0, res = document.querySelector('.result'), start = document.getElementById('start');
 document.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b && !b.closest('.demo-ctl') && !b.classList.contains('reset')) { n++; document.getElementById('cnt').textContent = n + '번'; } }, true);
-function finish() { document.getElementById('plan').querySelector('p').textContent = '해지함 · 12월 3일까지 쓸 수 있어요'; start.remove(); res.textContent = '구독을 해지했어요. 12월 3일까지 쓸 수 있어요.'; }
+function finish() { document.getElementById('plan').querySelector('p').textContent = '12월 3일에 해지돼요. 그때까지 쓸 수 있어요.'; start.remove(); res.textContent = '구독을 해지했어요. 12월 3일까지 쓸 수 있어요.'; }
 ${bad ? `var STEPS = ${JSON.stringify(STEPS)}, step = document.getElementById('step'), i = -1;
 function show(k) {
   i = k; var s = STEPS[k];
@@ -1350,7 +1368,7 @@ document.getElementById('yes').addEventListener('click', function () { closeDial
 const SHOPS = [['해님 빵집', '꽃길동', '300m'], ['달빛 베이커리', '솔밭동', '1.2km'], ['둥근 빵집', '꽃길동', '650m']];
 pair('honest-6', '속임-6 권한은 쓰는 순간에', (bad, title) => page({
   title,
-  style: `.os { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 10; width: min(300px, calc(100% - 32px)); display: grid; gap: 8px; padding: 14px; border-radius: 14px; background: #eef1f3; border: 1px solid #b9c4cc; box-shadow: 0 8px 24px rgba(20, 33, 43, .25); text-align: center; } .os small { color: #5a6974; } .os p { margin: 0; font-weight: 600; } .os .acts { justify-content: center; } .why { margin: 0; padding: 8px 12px; border-radius: 8px; background: #e1f0ef; font-size: 13px; } .pick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } select { font: inherit; padding: 4px 8px; } .dead { margin: 0; }`,
+  style: `.os { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 10; width: min(300px, calc(100% - 32px)); display: grid; gap: 8px; padding: 14px; border-radius: 14px; background: #eef1f3; border: 1px solid #b9c4cc; box-shadow: 0 8px 24px rgba(20, 33, 43, .25); text-align: center; } .os small { color: #5a6974; } .os p { margin: 0; font-weight: 600; } .os .acts { justify-content: center; } .why { margin: 0; padding: 8px 12px; border-radius: 8px; background: #e1f0ef; font-size: 13px; } .pick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } select { font: inherit; padding: 4px 8px; } .dead { margin: 0; } #body, #shops { display: grid; gap: 8px; } #shops:empty { display: none; }`,
   body: `
 <div class="app">
   ${bar('동네 빵집 찾기')}
@@ -1452,7 +1470,8 @@ pair('accident-5', '사고-5 같은 제출이 다시 일어나지 않게', (bad,
   script: `
 var orders = 0;
 function count() { document.getElementById('cnt').textContent = orders + '건'; }
-function doneHtml(no) { return '<h2 class="scr">주문했어요</h2><p>주문 번호 ' + no + '. 내일 오후에 도착해요.</p>'; }
+function doneHtml(no) { return '<h2 class="scr">주문했어요</h2><p>주문 번호 ' + no + '. 내일 오후에 도착해요.</p>' + ${J(END_HTML('주문 내역 보기'))}; }
+${END_JS}
 B.screens.cart = function () { bView(${J(A5_CART)}); };
 B.screens.checkout = function () { bView(${J(A5_CHECKOUT)}); };
 B.screens.done = function (e, how) {
@@ -1507,7 +1526,8 @@ ${bad ? '// 단계마다 칸을 새로 그리며 적은 값을 어디에도 두�
 B.screens.cart = function () { bView('<h2 class="scr">장바구니</h2><p>프리지아 한 단, 18,000원</p><div><button type="button" class="primary" data-act="start">받는 곳 쓰기</button></div>'); };
 B.screens.s1 = function () { bView('<h2 class="scr">1/2 받는 사람</h2><div class="field"><label for="nm">이름</label><input type="text" id="nm" autocomplete="name" value="' + val('nm') + '"></div><div class="field"><label for="ph">휴대폰 번호</label><input type="tel" id="ph" autocomplete="tel" value="' + val('ph') + '"></div><div><button type="button" class="primary" data-act="next1">다음</button></div>'); };
 B.screens.s2 = function () { bView('<h2 class="scr">2/2 받는 곳</h2><div class="field"><label for="ad">주소</label><input type="text" id="ad" autocomplete="street-address" value="' + val('ad') + '"></div><div class="acts3"><button type="button" data-act="prev">이전</button><button type="button" class="primary" data-act="next2">다음</button></div>'); };
-B.screens.s3 = function () { bView('<h2 class="scr">적은 내용</h2><div class="kv2"><span>이름</span><b>' + esc(V.nm || '-') + '</b><span>휴대폰</span><b>' + esc(V.ph || '-') + '</b><span>주소</span><b>' + esc(V.ad || '-') + '</b></div>'); };
+B.screens.s3 = function () { bView('<h2 class="scr">적은 내용</h2><div class="kv2"><span>이름</span><b>' + esc(V.nm || '-') + '</b><span>휴대폰</span><b>' + esc(V.ph || '-') + '</b><span>주소</span><b>' + esc(V.ad || '-') + '</b></div><div class="acts3"><button type="button" data-act="prev">이전</button><button type="button" class="primary" data-act="end" data-to="결제">18,000원 결제하기</button></div><p class="result" role="status" id="endst"></p>'); };
+${END_JS}
 document.addEventListener('input', keep);
 onAct(function (act) {
   if (act === 'start') bGo('s1', '받는 사람', '/order/to');
@@ -1596,11 +1616,12 @@ pair('way-7', '길-7 검색 조건을 주소에', (bad, title) => flowPage({
   first: `${W7_LIST({ dong: '전체', sort: '가까운 순' })}<div class="shops" id="shops"></div>`,
   script: `
 var S = ${J(SHOPS7)}, D = { dong: '전체', sort: '가까운 순' }, live = D;
+function md(t) { var m = t.match(/(\\d+)월 (\\d+)일/); return +m[1] * 100 + +m[2]; }
 // 주소 줄은 브라우저처럼 풀어 쓴 글자로 보인다
 function q(f) { return '/shops?dong=' + f.dong + '&sort=' + f.sort; }
 function listHtml(f) {
   var top = ${J(W7_LIST({}))};
-  var rows = S.filter(function (s) { return f.dong === '전체' || s[1] === f.dong; }).sort(function (a, b) { return f.sort === '가까운 순' ? a[2] - b[2] : (b[3] > a[3] ? 1 : -1); });
+  var rows = S.filter(function (s) { return f.dong === '전체' || s[1] === f.dong; }).sort(function (a, b) { return f.sort === '가까운 순' ? a[2] - b[2] : (md(b[3]) - md(a[3])); });
   return top + '<div class="shops">' + rows.map(function (s) { return '<div class="row"><span class="name">' + s[0] + ' <span class="muted">· ' + s[1] + ' · ' + (s[2] >= 1000 ? (s[2] / 1000) + 'km' : s[2] + 'm') + '</span></span><button type="button" data-act="open" data-v="' + s[0] + '">보기</button></div>'; }).join('') + '</div>';
 }
 B.screens.list = function (e) {
@@ -1654,7 +1675,9 @@ pair('way-9', '길-9 시트와 뒤로 가기', (bad, title) => flowPage({
 </div>`,
   script: `
 var picked = '없음', sheet = document.getElementById('sheet'), sheetOpen = false;
-function drawSheet(on) { sheetOpen = on; sheet.hidden = !on; if (on) sheet.querySelector('.dates button').focus(); }
+function drawSheet(on) { var was = sheetOpen; sheetOpen = on; sheet.hidden = !on; if (on) sheet.querySelector('.dates button').focus(); else if (was) { var o = document.querySelector('[data-act="open"]'); if (o) o.focus(); } }
+// 시트가 열려 있는 동안 Tab은 시트 안에서 돈다
+sheet.addEventListener('keydown', function (e) { if (e.key !== 'Tab') return; var bs = sheet.querySelectorAll('button'), f = bs[0], l = bs[bs.length - 1]; if (e.shiftKey && document.activeElement === f) { e.preventDefault(); l.focus(); } else if (!e.shiftKey && document.activeElement === l) { e.preventDefault(); f.focus(); } });
 B.screens.list = function () { drawSheet(false); bView('<h2 class="scr">모임 목록</h2><p>수요 독서 모임, 동네 걷기 모임</p>'); };
 B.screens.meet = function (e) { bView(${J(W9_MEET)}); document.getElementById('picked').textContent = picked; drawSheet(!!e.data.sheet); };
 ${bad ? `// 시트를 화면 상태로만 연다. 기록이 없어 뒤로 가기가 상세를 떠나 목록으로 간다
@@ -1706,14 +1729,14 @@ ${ctl('<button type="button" id="other">다른 사람이 먼저 저장(흉내)</
 var SV = { text: ${J(A7_FIRST)}, ver: 1, by: '' }, mine = 1, tx = document.getElementById('tx'), st = document.getElementById('st'), clash = document.getElementById('clash');
 function drawSv() { document.getElementById('sv').textContent = SV.text + (SV.by ? ' (' + SV.by + ' 님)' : ' (나)'); }
 tx.value = SV.text; drawSv();
-document.getElementById('other').addEventListener('click', function () { if (SV.by) return; SV = { text: '11월 모임은 23일 오전 10시, 공원 후문에서 만나요. 정문은 공사 중이에요.', ver: 2, by: '바다' }; drawSv(); });
-function put() { SV = { text: tx.value, ver: SV.ver + 1, by: '' }; mine = SV.ver; clash.hidden = true; st.textContent = '저장했어요.'; drawSv(); }
+document.getElementById('other').addEventListener('click', function () { if (SV.by) return; SV = { text: '11월 모임은 23일 오전 10시, 공원 후문에서 만나요. 정문은 공사 중이에요.', ver: SV.ver + 1, by: '바다' }; drawSv(); });
+function put() { SV = { text: tx.value, ver: SV.ver + 1, by: '' }; mine = SV.ver; clash.hidden = true; clash.setAttribute('role', 'alert'); clash.style.borderColor = ''; clash.style.background = ''; st.textContent = '저장했어요.'; drawSv(); }
 document.getElementById('save').addEventListener('click', function () {
   ${bad ? '// 그사이 누가 고쳤는지 보지 않고 덮어쓴다\n  put();' : `// 내가 불러온 판(mine)보다 새 판이 있으면 덮지 않고 알린다. 내 글은 칸에 그대로 둔다
   if (SV.ver > mine) {
     clash.innerHTML = '<p><b>그사이 ' + SV.by + ' 님이 먼저 고쳤어요.</b> 내가 쓴 글은 칸에 그대로 있어요.</p><p class="muted">' + esc(SV.by) + ' 님 글: ' + esc(SV.text) + '</p><div class="acts3"><button type="button" id="take">' + SV.by + ' 님 글 불러와 다시 고치기</button><button type="button" id="over">내 글로 저장</button></div>';
     clash.hidden = false; st.textContent = '';
-    document.getElementById('take').addEventListener('click', function () { tx.value = SV.text; mine = SV.ver; clash.hidden = true; tx.focus(); });
+    document.getElementById('take').addEventListener('click', function () { var my = tx.value; tx.value = SV.text; mine = SV.ver; clash.innerHTML = '<p class="muted">내가 쓴 글(옮겨 쓸 때 보세요): ' + esc(my) + '</p>'; clash.removeAttribute('role'); clash.style.borderColor = '#e3e8ec'; clash.style.background = '#f3f6f7'; tx.focus(); });
     document.getElementById('over').addEventListener('click', put);
     return;
   }
@@ -1747,7 +1770,9 @@ B.screens.res = function (e) {
   }`}
   bView(h);
 };
-document.addEventListener('submit', function (ev) {
+// 데모 틀(sandbox)은 폼 제출을 막아 submit 이벤트가 오지 않는다. 찾기 버튼 누름(칸에서 Enter로 누른 것 포함)을 받는다
+document.addEventListener('click', function (ev) {
+  if (!ev.target.closest('form button[type="submit"]')) return;
   ev.preventDefault();
   var q = document.getElementById('q').value.trim(); if (!q) return;
   var f = { q: q, sun: B.stack[B.i].data.f.sun }; bGo('res', '검색 결과', url(f), { f: f });
@@ -1773,12 +1798,13 @@ B.screens.done = function (e, how) {
   ${bad ? `// 완료를 한 번만 그린다. 다시 열면(새로 고침) 보낸 값이 없어 오류만 보인다
   if (how === 'reload') { bView('<h2 class="scr">잘못된 접근이에요</h2><p>처음부터 다시 해 주세요.</p>'); return; }
   bView('<h2 class="scr">신청했어요</h2>');` : `// 접수 번호가 든 주소로 옮겨 두어, 새로 고침하거나 즐겨찾기로 열어도 같은 내용을 그린다
-  bView('<h2 class="scr">신청을 받았어요</h2><div class="kv2"><span>접수 번호</span><b>' + e.data.no + '</b><span>모임</span><b>11월 23일 오전 10시 · 동네 공원 정문</b></div><p>11월 21일까지 모이는 곳 사진을 문자로 보내 드려요. 신청 내용은 「내 신청」에서 언제든 다시 볼 수 있어요.</p>');`}
+  bView('<h2 class="scr">신청을 받았어요</h2><div class="kv2"><span>접수 번호</span><b>' + e.data.no + '</b><span>모임</span><b>11월 23일 오전 10시 · 동네 공원 정문</b></div><p>11월 21일까지 모이는 곳 사진을 문자로 보내 드려요. 신청 내용은 「내 신청」에서 언제든 다시 볼 수 있어요.</p>' + ${J(END_HTML('내 신청 보기'))});`}
 };
 onAct(function (act) {
   if (act !== 'send') return;
   no = 2041; bGo('done', '완료', ${bad ? "'/walk/apply/done', { no: no }, true" : "'/applications/' + no, { no: no }, true"});
 });
+${bad ? '' : END_JS}
 bStart([bEntry('intro', '모임 소개', '/walk'), bEntry('form', '신청서', '/walk/apply')]);`,
 }));
 
@@ -1883,7 +1909,8 @@ document.getElementById('net').addEventListener('click', function () {
   if (!off && wait.length) { var n = wait.length; wait.forEach(function (p) { p.textContent = p.textContent.replace(' · 연결되면 보내요', ''); }); wait = []; banner.textContent = '다시 연결됐어요. 메시지 ' + n + '개를 보냈어요.'; return; }
   tell();`}
 });
-document.getElementById('say').addEventListener('submit', function (ev) {
+// 데모 틀(sandbox)은 폼 제출을 막아 submit 이벤트가 오지 않는다. 보내기 버튼 누름(칸에서 Enter로 누른 것 포함)을 받는다
+document.querySelector('#say button[type="submit"]').addEventListener('click', function (ev) {
   ev.preventDefault();
   var m = document.getElementById('m'), t = m.value.trim(); if (!t) return;
   m.value = '';
@@ -1930,27 +1957,27 @@ pair('input-9', '입력-9 인증번호의 시간과 다시 받기', (bad, title)
   title,
   style: `${CTL_CSS}${FORM_CSS}`,
   body: `
-${ctl('문자로 온 번호: <b>012345</b> · 지난 시간: <b id="min">0분</b> <button type="button" id="wait">1분 기다리기(흉내)</button>')}
+${ctl('문자로 온 번호: <b id="sms">012345</b> · 지난 시간: <b id="min">0분</b> <button type="button" id="wait">1분 기다리기(흉내)</button>')}
 <div class="app" style="min-height:0">
   ${bar('휴대폰 확인')}
   <div class="main">
     <p>010-****-1234로 인증번호를 보냈어요.${bad ? '' : ' <b id="until">오후 3:12까지(3분)</b> 쓸 수 있어요.'}</p>
     <div class="field"><label for="code">인증번호 6자리</label><input type="text" id="code" inputmode="numeric" autocomplete="one-time-code"></div>
     <div class="acts3"><button type="button" class="primary" id="ok">확인</button></div>
-    ${bad ? '' : '<p class="muted">번호가 안 왔나요? <button type="button" id="again">번호 다시 받기</button> <button type="button" id="fix">휴대폰 번호 고치기</button></p>'}
+    ${bad ? '' : '<div class="acts3" style="align-items:center"><span class="muted">번호가 안 왔나요?</span><button type="button" id="again">번호 다시 받기</button><button type="button" id="fix">휴대폰 번호 고치기</button></div>'}
     <p class="result" role="status" id="st"></p>
   </div>
 </div>`,
   script: `
-var min = 0, sent = 9 * 60 + 12, st = document.getElementById('st');
+var min = 0, sent = 9 * 60 + 12, CODE = '012345', st = document.getElementById('st');
 document.getElementById('wait').addEventListener('click', function () { min++; document.getElementById('min').textContent = min + '분'; });
 document.getElementById('ok').addEventListener('click', function () {
   var v = document.getElementById('code').value.replace(/\\s/g, '');
   if (!v) { st.textContent = '칸이 비어 있어요. 문자에 온 6자리를 넣어 주세요.'; return; }
   ${bad ? "// 시간이 지나도 「맞지 않아요」라고만 한다\n  st.textContent = v === '012345' && min < 3 ? '확인했어요.' : '번호가 맞지 않아요.';" : `if (min >= 3) { st.textContent = '3분이 지나 이 번호는 쓸 수 없어요. 「번호 다시 받기」를 눌러 새 번호를 받아 주세요.'; return; }
-  st.textContent = v === '012345' ? '확인했어요.' : '번호가 맞지 않아요. 문자에 온 6자리를 다시 봐 주세요.';`}
+  st.textContent = v === CODE ? '확인했어요.' : '번호가 맞지 않아요. 문자에 온 6자리를 다시 봐 주세요.' + (v === '012345' ? ' 앞서 받은 번호는 쓸 수 없어요.' : '');`}
 });
-${bad ? '' : `document.getElementById('again').addEventListener('click', function () { min = 0; document.getElementById('min').textContent = '0분'; sent += 4; document.getElementById('until').textContent = '오후 3:' + String(sent % 60).padStart(2, '0') + '까지(3분)'; st.textContent = '새 번호를 보냈어요. 앞서 받은 번호는 이제 쓸 수 없어요.'; });
+${bad ? '' : `document.getElementById('again').addEventListener('click', function () { min = 0; document.getElementById('min').textContent = '0분'; sent += 4; CODE = String(100000 + Math.floor(Math.random() * 900000)); document.getElementById('sms').textContent = CODE; document.getElementById('until').textContent = '오후 3:' + String(sent % 60).padStart(2, '0') + '까지(3분)'; st.textContent = '새 번호를 보냈어요. 앞서 받은 번호는 이제 쓸 수 없어요.'; });
 document.getElementById('fix').addEventListener('click', function () { st.textContent = '휴대폰 번호를 다시 적는 칸으로 가요(데모는 여기까지).'; });`}`,
 }));
 
@@ -1974,7 +2001,7 @@ B.screens.sent = function () { bView('<h2 class="scr">신청을 받았어요</h2
 document.addEventListener('input', function (e) { V[e.target.id] = e.target.value; });
 onAct(function (act) {
   if (act === 'write') bGo('form', '신청서', '/meets/new');
-  if (act === 'save') { clock += 2; DRAFT = { v: Object.assign({}, V), t: clock }; document.getElementById('saved').className = 'ok'; document.getElementById('saved').textContent = hm(clock) + '에 저장했어요. 이 기기를 닫아도 30일 동안 이어 쓸 수 있어요.'; }
+  if (act === 'save') { clock += 2; DRAFT = { v: Object.assign({}, V), t: clock }; document.getElementById('saved').className = 'ok'; document.getElementById('saved').textContent = hm(clock) + '에 저장했어요. 이 창을 닫아도 30일 동안 이어 쓸 수 있어요.'; }
   if (act === 'send') { DRAFT = null; bGo('sent', '완료', '/meets/new/sent', null, true); }
 });
 bStart([bEntry('home', '모임', '/meets'), bEntry('form', '신청서', '/meets/new')]);`,
@@ -1997,10 +2024,11 @@ B.screens.shop = function (e) {
 };
 B.screens.rv = function () {
   var place = V.how === '택배' ? ['받을 주소', V.addr] : ['받을 가게', V.shop || V.addr];
-  bView('<h2 class="scr">적은 내용</h2><div class="row"><span class="name">받는 방법: <b>' + V.how + '</b></span><button type="button" data-act="chg">변경</button></div><div class="row"><span class="name">' + place[0] + ': <b>' + esc(place[1]) + '</b></span></div><div><button type="button" class="primary" data-act="pay">9,800원 결제하기</button></div><p class="result" role="status" id="st"></p>');
+  bView('<h2 class="scr">적은 내용</h2><div class="row"><span class="name">받는 방법: <b>' + V.how + '</b></span><button type="button" data-act="chg" aria-label="받는 방법 변경">변경</button></div><div class="row"><span class="name">' + place[0] + ': <b>' + esc(place[1]) + '</b></span><button type="button" data-act="chgPlace" aria-label="' + place[0] + ' 변경">변경</button></div><div><button type="button" class="primary" data-act="pay">9,800원 결제하기</button></div><p class="result" role="status" id="st"></p>');
 };
 onAct(function (act, a) {
   if (act === 'chg') bGo('s1', '받는 방법', '/order/how');
+  if (act === 'chgPlace') { if (V.how === '택배') bGo('addr', '받을 주소', '/order/address'); else bGo('shop', '받을 가게', '/order/shop'); }
   if (act === 'next1') {
     var c = document.querySelector('input[name="how"]:checked'); V.how = c ? c.value : V.how;
     ${bad ? "// 바뀌었는지 보지 않고 확인 화면으로 돌아간다. 예전 주소가 받을 가게 자리에 그대로 남는다\n    bGo('rv', '적은 내용', '/order/review');" : `// 받는 방법이 바뀌었으면 다시 답할 단계로 데려가 이유를 말한다. 적은 주소는 지우지 않는다
@@ -2010,7 +2038,7 @@ onAct(function (act, a) {
   }
   if (act === 'shop') { V.shop = a.dataset.v; bGo('rv', '적은 내용', '/order/review'); }
   if (act === 'toRv') { V.addr = document.getElementById('ad').value; bGo('rv', '적은 내용', '/order/review'); }
-  if (act === 'pay') { if (a.getAttribute('aria-busy')) return; a.disabled = true; a.setAttribute('aria-busy', 'true'); document.getElementById('st').textContent = (V.how === '택배' ? V.addr : (V.shop || V.addr)) + ' 앞으로 주문했어요.'; }
+  if (act === 'pay') { if (a.getAttribute('aria-busy')) return; a.disabled = true; a.setAttribute('aria-busy', 'true'); document.getElementById('st').textContent = (V.how === '택배' ? ro(V.addr) + ' 보내도록' : '‘' + (V.shop || V.addr) + '’에서 받도록') + ' 주문했어요.'; }
 });
 bStart([bEntry('s1', '받는 방법', '/order/how'), bEntry('addr', '받을 주소', '/order/address'), bEntry('rv', '적은 내용', '/order/review')]);`,
 }));
@@ -2043,6 +2071,100 @@ onAct(function (act, a) {
   if (act === 'send') { if (a.getAttribute('aria-busy')) return; a.disabled = true; a.setAttribute('aria-busy', 'true'); document.getElementById('st').textContent = '모임방을 예약했어요.'; }
 });
 bStart([bEntry('step', '예약하는 사람', '/book/step1', { k: 0 }), bEntry('step', '날짜', '/book/step2', { k: 1 }), bEntry('step', '인원', '/book/step3', { k: 2 }), bEntry('rv', '적은 내용', '/book/review')]);`,
+}));
+
+// ---------- 입력-13: 한글 조합 중 Enter ----------
+pair('input-13', '입력-13 한글을 조합하는 중의 Enter', (bad, title) => page({
+  title,
+  style: `${FORM_CSS} textarea { font: inherit; padding: 6px 10px; border: 1px solid #7f8d97; border-radius: 6px; width: 100%; resize: none; } .log { display: grid; gap: 6px; padding: 0; margin: 0; list-style: none; } .log li { justify-self: end; max-width: 80%; padding: 4px 10px; border-radius: 10px; background: #e3f1f1; } .log li.them { justify-self: start; background: #f3f6f7; } .send { display: flex; gap: 8px; align-items: end; } .send .field { flex: 1; }`,
+  body: `
+<div class="app">
+  ${bar('수요 독서 모임', '모임 대화방')}
+  <div class="main">
+    <ul class="log" id="log"><li class="them">다음 모임은 12월 3일이에요.</li></ul>
+    <form class="send" novalidate>
+      <div class="field"><label for="msg">보낼 말</label><textarea id="msg" rows="2"></textarea></div>
+      <button type="button" class="primary" id="go">보내기</button>
+    </form>
+    <p class="muted">Enter로 보내고, Shift+Enter로 줄을 바꿔요.</p>
+  </div>
+</div>`,
+  script: `
+var msg = document.getElementById('msg'), log = document.getElementById('log');
+function send() {
+  var t = msg.value.trim(); if (!t) return;
+  var li = document.createElement('li'); li.textContent = t; log.appendChild(li);
+  msg.value = ''; uxSendHeight();
+}
+msg.addEventListener('keydown', function (e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    ${bad ? '' : `// 입력기가 글자를 확정하는 Enter면 보내지 않는다(옛 브라우저는 keyCode 229)
+    if (e.isComposing || e.keyCode === 229) return;
+    `}send();
+  }
+});
+document.getElementById('go').addEventListener('click', function () { send(); msg.focus(); });`,
+}));
+
+// ---------- 입력-14: 고치면 오류를 바로 지운다 ----------
+pair('input-14', '입력-14 고치면 오류를 바로 지우기', (bad, title) => page({
+  title, style: FORM_CSS,
+  body: `
+<div class="app">
+  ${bar('동네 책방 소식', '메일로 받기')}
+  <div class="main">
+    <form novalidate>
+      <div class="field"><label for="em">이메일</label><input type="email" id="em" autocomplete="email" value="haneul@example" aria-describedby="em-e"><p class="err" id="em-e"></p></div>
+      <div><button type="button" class="primary" id="go">받기</button></div>
+      <p class="ok" role="status"></p>
+    </form>
+  </div>
+</div>`,
+  script: `
+var em = document.getElementById('em'), err = document.getElementById('em-e'), ok = document.querySelector('.ok');
+function valid() { return /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(em.value.trim()); }
+function check() {
+  if (valid()) { err.textContent = ''; em.removeAttribute('aria-invalid'); return true; }
+  var v = em.value.trim(); err.textContent = !v ? '이메일을 써 주세요.' : v.indexOf('@') < 0 ? '이메일에 @가 빠졌어요. name@example.com처럼 써 주세요.' : '이메일 끝에 .com 같은 주소가 빠졌어요. name@example.com처럼 써 주세요.';
+  em.setAttribute('aria-invalid', 'true'); return false;
+}
+${bad ? '' : `// 한 번 틀렸다고 알린 칸은 칠 때마다 다시 보고, 맞으면 바로 지운다
+em.addEventListener('input', function () { ok.textContent = ''; if (em.getAttribute('aria-invalid')) check(); });
+`}document.getElementById('go').addEventListener('click', function () {
+  ok.textContent = '';
+  if (check()) ok.textContent = em.value.trim() + ' 주소로 소식을 보내 드릴게요.'; else em.focus();
+});`,
+}));
+
+// ---------- 입력-15: 공백·하이픈을 받아 준다 ----------
+pair('input-15', '입력-15 공백과 하이픈 받아 주기', (bad, title) => page({
+  title, style: FORM_CSS,
+  body: `
+<div class="app">
+  ${bar('11월 동네 걷기', '본인 확인')}
+  <div class="main">
+    <form novalidate>
+      <div class="field"><label for="ph">휴대폰 번호</label><input type="tel" id="ph" autocomplete="tel" aria-describedby="ph-e"><p class="err" id="ph-e"></p></div>
+      <div><button type="button" class="primary" id="go">인증번호 받기</button></div>
+      <p class="ok" role="status"></p>
+    </form>
+  </div>
+</div>`,
+  script: `
+var ph = document.getElementById('ph'), err = document.getElementById('ph-e'), ok = document.querySelector('.ok');
+${bad ? '' : `// 한 번 알린 칸은 고치는 동안 다시 보고, 맞으면 바로 지운다(입력-14)
+ph.addEventListener('input', function () { if (ph.getAttribute('aria-invalid') === 'true' && /^01\\d{8,9}$/.test(ph.value.replace(/[\\s\\-–—().]/g, ''))) { err.textContent = ''; ph.removeAttribute('aria-invalid'); } });
+`}document.getElementById('go').addEventListener('click', function () {
+  ok.textContent = '';
+  ${bad ? `var v = ph.value;
+  if (!/^\\d{11}$/.test(v)) { err.textContent = '숫자만 11자리로 입력해 주세요.'; ph.setAttribute('aria-invalid', 'true'); ph.focus(); return; }`
+  : `// 띄어쓰기·하이픈·괄호·점과 앞뒤 빈칸은 지우고 본다
+  var v = ph.value.replace(/[\\s\\-–—().]/g, '');
+  if (!/^01\\d{8,9}$/.test(v)) { err.textContent = v ? '010으로 시작하는 휴대폰 번호를 써 주세요. 지금 ' + v.length + '자리예요.' : '휴대폰 번호를 써 주세요.'; ph.setAttribute('aria-invalid', 'true'); ph.focus(); return; }`}
+  err.textContent = ''; ph.removeAttribute('aria-invalid');
+  ok.textContent = v.replace(/^(\\d{3})(\\d{3,4})(\\d{4})$/, '$1-$2-$3') + '로 인증번호를 보냈어요.';
+});`,
 }));
 
 // ---------- 길-11: 여러 단계 폼의 뒤로 가기와 「이전」 ----------
@@ -2087,7 +2209,7 @@ pair('way-12', '길-12 다른 탭에서 로그아웃했을 때', (bad, title) =>
   script: `
 var logged = true, text = '', news = false;
 var t1 = document.getElementById('t1'), t2 = document.getElementById('t2');
-function draw1() { t1.innerHTML = logged ? '<h2 class="scr">내 정보</h2><p>김하늘 · 동네 꽃집 회원</p><div><button type="button" id="out">로그아웃</button></div>' : '<h2 class="scr">로그아웃했어요</h2>'; var o = document.getElementById('out'); if (o) o.addEventListener('click', function () { logged = false; ${bad ? '' : '// 탭끼리 알린다(BroadcastChannel 흉내)\n  news = true; '}draw1(); draw2(); }); }
+function draw1() { t1.innerHTML = logged ? '<h2 class="scr">내 정보</h2><p>김하늘 · 동네 꽃집 회원</p><div><button type="button" id="out">로그아웃</button></div>' : '<h2 class="scr">로그아웃했어요</h2><div><button type="button" id="in1">다시 로그인</button></div>'; var o = document.getElementById('out'); var i1 = document.getElementById('in1'); if (i1) i1.addEventListener('click', function () { logged = true; draw1(); draw2(); }); if (o) o.addEventListener('click', function () { logged = false; ${bad ? '' : '// 탭끼리 알린다(BroadcastChannel 흉내)\n  news = true; '}draw1(); draw2(); }); }
 function draw2(msg) {
   ${bad ? '' : `if (!logged) {
     t2.innerHTML = '<p class="note" role="status">다른 탭에서 로그아웃했어요. 쓰던 후기는 그대로 있어요. 다시 로그인하면 이어서 올릴 수 있어요. <button type="button" id="relog">다시 로그인</button></p>' + form();
@@ -2101,7 +2223,7 @@ function bind() {
   document.getElementById('tx').addEventListener('input', function (e) { text = e.target.value; });
   document.getElementById('post').addEventListener('click', function () {
     ${bad ? `// 로그인이 풀린 줄 모르고 보낸다. 로그인 화면으로 넘어가며 쓰던 글이 사라진다
-    if (!logged) { text = ''; t2.innerHTML = '<h2 class="scr">로그인</h2><p>로그인해야 쓸 수 있어요.</p><div><button type="button" class="primary" id="lg">로그인</button></div>'; document.getElementById('lg').addEventListener('click', function () { logged = true; draw1(); draw2(); }); return; }` : 'if (!logged) { draw2(); return; }'}
+    if (!logged) { text = ''; t2.innerHTML = '<h2 class="scr">로그인</h2><p>로그인해야 쓸 수 있어요.</p><div><button type="button" class="primary" id="lg">로그인</button></div>'; document.getElementById('lg').addEventListener('click', function () { logged = true; draw1(); draw2(); }); return; }` : 'if (!logged) { draw2(); document.getElementById(\'relog\').focus(); return; }'}
     if (!text.trim()) { draw2('후기를 적어 주세요.'); return; }
     text = ''; draw2('후기를 올렸어요.');
   });
@@ -2133,19 +2255,19 @@ function menu(msg) {
 ${bad ? `// 들어오자마자 로그인부터 요구한다. 무엇을 파는지도 볼 수 없다
 function wall() { main.innerHTML = '<h2 class="scr">로그인이 필요해요</h2><p>로그인하면 해님 빵집을 쓸 수 있어요.</p><div><button type="button" class="primary" id="login">로그인</button></div>'; document.getElementById('login').addEventListener('click', function () { logged = true; menu(); }); }
 wall();
-main.addEventListener('click', function (e) { var b = e.target.closest('.like'); if (!b) return; liked[b.dataset.v] = !liked[b.dataset.v]; menu(liked[b.dataset.v] ? b.dataset.v + ' 찜했어요.' : ''); });` : `// 둘러보기는 로그인 없이. 찜처럼 계정이 있으면 좋은 순간에 이유와 함께 묻고, 거절해도 이 기기에 찜해 둔다
+main.addEventListener('click', function (e) { var b = e.target.closest('.like'); if (!b) return; liked[b.dataset.v] = !liked[b.dataset.v]; menu(liked[b.dataset.v] ? eul(b.dataset.v) + ' 찜했어요.' : ''); });` : `// 둘러보기는 로그인 없이. 찜처럼 계정이 있으면 좋은 순간에 이유와 함께 묻고, 거절해도 이 기기에 찜해 둔다
 var sheet = document.getElementById('sheet'), want = '';
 menu();
 main.addEventListener('click', function (e) {
   var b = e.target.closest('.like'); if (!b) return;
   if (liked[b.dataset.v]) { liked[b.dataset.v] = false; menu(); return; }
-  if (logged || asked) { liked[b.dataset.v] = true; menu(b.dataset.v + ' 찜했어요.'); return; }
+  if (logged || asked) { liked[b.dataset.v] = true; menu(eul(b.dataset.v) + ' 찜했어요.'); return; }
   want = b.dataset.v; from = b; sheet.hidden = false; document.getElementById('no').focus();
 });
 var asked = false;
 function done(msg) { sheet.hidden = true; asked = true; liked[want] = true; menu(msg); var t = main.querySelector('[data-v="' + want + '"]'); if (t) t.focus(); }
-document.getElementById('no').addEventListener('click', function () { done(want + ' 찜했어요. 이 기기에만 저장해 둘게요.'); });
-document.getElementById('yes').addEventListener('click', function () { logged = true; done('로그인했어요. ' + want + ' 찜했어요.'); });
+document.getElementById('no').addEventListener('click', function () { done(eul(want) + ' 찜했어요. 이 기기에만 저장해 둘게요.'); });
+document.getElementById('yes').addEventListener('click', function () { logged = true; done('로그인했어요. ' + eul(want) + ' 찜했어요.'); });
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !sheet.hidden) { sheet.hidden = true; if (from) from.focus(); } });`}`,
 }));
 

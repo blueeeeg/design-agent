@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>모임 목록</title></head>
+<body>
+<!-- 검사용: 잡으면 안 되는 Enter. 폼 제출에 맡긴 찾기 칸(브라우저가 조합을 가린다), 키보드로 누르게 한 div(값을 쓰지 않는다) -->
+<main>
+  <h1>모임 목록</h1>
+  <form action="/search"><label for="q">모임 찾기</label><input type="search" id="q" name="q"><button>찾기</button></form>
+  <div role="button" tabindex="0" id="more">모임 더 보기</div>
+  <ul id="list"><li>수요 독서 모임</li></ul>
+</main>
+<script>
+const more = document.getElementById('more');
+function open() { document.getElementById('list').insertAdjacentHTML('beforeend', '<li>동네 걷기 모임</li>'); }
+more.addEventListener('click', open);
+more.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); more.click(); } });
+</script>
+</body>
+</html>

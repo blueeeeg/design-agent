@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>모임 대화방</title></head>
+<body>
+<!-- 검사용: Enter를 직접 받아 값을 보내는데 입력기 조합 중인지 보지 않는다(한글 조합 중 Enter로 보냄) -->
+<main>
+  <h1>모임 대화방</h1>
+  <ul id="log"></ul>
+  <label for="msg">보낼 말</label>
+  <textarea id="msg" rows="2"></textarea>
+  <button type="button" id="go">보내기</button>
+  <label for="q">대화 찾기</label>
+  <input type="search" id="q" onkeydown="if (event.keyCode === 13) { find(this.value); }">
+</main>
+<script>
+const msg = document.getElementById('msg');
+function send() { const li = document.createElement('li'); li.textContent = msg.value; document.getElementById('log').append(li); msg.value = ''; }
+function find(q) { console.log(q); }
+msg.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+});
+document.getElementById('go').addEventListener('click', send);
+</script>
+</body>
+</html>

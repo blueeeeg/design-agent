@@ -12,6 +12,10 @@ layout:
   font-base: 14px   # IBM Carbon 본문 body-01 14px
   row-height: 32px   # IBM Carbon 표 행 sm 32px
   spacing: 12px   # IBM Carbon 여백 spacing-04 12px
+motion:   # 스킬 권장
+  state-change: { duration: 150ms, timingFunction: ease-out }   # 버튼·탭·행 hover. 바로 바꿔도 된다
+  surface-enter: { duration: 0ms, timingFunction: ease-out }   # 매일 여는 메뉴·시트는 열 때 움직이지 않는다
+  surface-exit: { duration: 150ms, timingFunction: ease-in }   # 나갈 때는 들어올 때보다 짧게
 brand: {}   # 색·서체·로고는 브랜드에서 채운다
 ---
 
@@ -38,6 +42,18 @@ brand: {}   # 색·서체·로고는 브랜드에서 채운다
 - 표 행에 hover 배경을 주고 행 전체를 클릭 영역으로
 - 하다 만 작업을 다음에 이어서 할 수 있게
 - 정렬·필터는 표 바로 위에
+
+## 움직임
+- 자주 하는 동작(버튼, 탭 바꾸기, 행 hover)은 바로 바꾸거나 150ms 이하로 한다. `transition`에는 속성을 적는다(`all`을 쓰지 않는다)
+- 하루에 여러 번 여는 메뉴·시트는 열 때 움직이지 않고, 닫을 때만 짧게 움직인다
+- 움직임만으로 결과를 알리지 않는다. 색·아이콘·글자 표시를 같이 남긴다
+- 기기의 「움직임 줄이기」(`prefers-reduced-motion: reduce`)에서는 등장·반복 움직임을 끈다 (WCAG 2.2 · 2.3.3)
+
+## 화면 글
+- 말투: (채울 곳: 사용자에게 하는 말을 합니다체·해요체 중 하나로 정한다). 한 화면 안에서 말투가 섞이지 않는다
+- 버튼: 버튼 이름은 하는 일을 말한다. 「확인」「예」「완료」 대신 「삭제」「종료」「보내기」
+- 숫자·날짜: 숫자·금액·날짜 형식을 한 화면에서 하나로 쓴다
+- 빈 화면·로딩·오류 문구: 아래 「패턴별 방식」의 고른 방식대로 쓴다. 오류는 무엇이 안 됐는지와 고칠 방법을 같이 쓴다
 
 ## 패턴별 방식
 - 불러오는 동안 (다시 하면 그만인 작업 기준): 스켈레톤 — 표·숫자 중심: 행 모양을 미리 보여준다

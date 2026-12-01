@@ -132,9 +132,15 @@ f.querySelector('button[type="submit"]').addEventListener('click', function (e) 
   e.preventDefault(); ok.textContent = '';
   var v = inp.value.trim();
   if (v && v.length <= 20) { inp.removeAttribute('aria-invalid'); document.getElementById('err').hidden = true; ok.textContent = ro(v) + ' 저장했어요.'; return; }
+  say(v); inp.focus();
+});
+function say(v) {
   var err = document.getElementById('err');
-  err.textContent = v ? '이름은 20자까지 쓸 수 있습니다. 지금 ' + v.length + '자입니다. 줄인 뒤 다시 저장하면 됩니다.' : '모임 이름을 써야 저장할 수 있습니다.';
-  err.hidden = false; inp.setAttribute('aria-invalid', 'true'); inp.focus();
-});</script>
+  if (v && v.length <= 20) { err.hidden = true; inp.removeAttribute('aria-invalid'); return; }
+  err.textContent = v ? '이름은 20자까지 쓸 수 있어요. 지금 ' + v.length + '자예요. 줄인 뒤 다시 저장해 주세요.' : '모임 이름을 써야 저장할 수 있어요.';
+  err.hidden = false; inp.setAttribute('aria-invalid', 'true');
+}
+// 한 번 알린 뒤에는 칠 때마다 다시 본다(입력-14)
+inp.addEventListener('input', function () { if (inp.getAttribute('aria-invalid') === 'true') say(inp.value.trim()); });</script>
 </body>
 </html>

@@ -131,7 +131,7 @@ function take(row) {
   last = { row: row, next: row.nextElementSibling };
   row.remove();
   undo.querySelector('.msg').textContent = eul(row.dataset.book) + ' 뺐어요.';
-  undo.hidden = false;
+  undo.hidden = false; var ub = document.getElementById('undo'); if (ub) ub.hidden = false;
   document.querySelector('.empty').hidden = !!list.querySelector('.row');
 }
 list.addEventListener('click', function (e) { var b = e.target.closest('.out'); if (!b) return; var row = b.closest('.row'), n = row.nextElementSibling; take(row); var t = (n && n.querySelector('.out')) || list.querySelector('.out'); if (t) t.focus(); });
@@ -140,7 +140,7 @@ document.getElementById('undo').addEventListener('click', function () {
   list.insertBefore(last.row, last.next && last.next.parentNode === list ? last.next : list.querySelector('.empty'));
   undo.querySelector('.msg').textContent = eul(last.row.dataset.book) + ' 되돌렸어요.';
   document.querySelector('.empty').hidden = true;
-  last.row.querySelector('.out').focus(); last = null;
+  document.getElementById('undo').hidden = true; last.row.querySelector('.out').focus(); last = null;
 });</script>
 </body>
 </html>

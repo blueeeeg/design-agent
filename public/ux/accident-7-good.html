@@ -37,7 +37,7 @@ dialog h2 { margin: 0 0 4px; font-size: 15px; }
 dialog p { margin: 0 0 12px; }
 .acts { display: flex; justify-content: flex-end; gap: 8px; }
 [hidden] { display: none !important; }
-.demo-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 6px 12px; background: #f3f6f7; border-bottom: 1px dashed #b9c4cc; font-size: 12px; color: #5a6974; } .demo-ctl button { font-size: 12px; padding: 2px 10px; } .demo-ctl b { color: #14212b; }form { display: grid; gap: 10px; } .field { display: grid; gap: 4px; } .field > label { font-size: 13px; color: #14212b; font-weight: 600; } input[type="tel"], input[type="email"], input[type="text"] { font: inherit; color: #14212b; padding: 6px 10px; border: 1px solid #7f8d97; border-radius: 6px; width: 100%; } input::placeholder { color: #8a979f; } .hint { margin: 0; font-size: 12px; color: #5a6974; } .err { margin: 0; color: #b83a26; font-size: 13px; } input[aria-invalid="true"] { border-color: #b83a26; } .ok { margin: 0; color: #0e6b6b; font-size: 13px; } .ok:empty, .err:empty { display: none; } .need { font-weight: 400; font-size: 12px; color: #5a6974; } textarea { font: inherit; padding: 6px 10px; border: 1px solid #7f8d97; border-radius: 6px; width: 100%; } .clash { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid #b83a26; border-radius: 8px; background: #fdf3f1; } .clash p { margin: 0; }</style>
+.demo-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 6px 12px; background: #f3f6f7; border-bottom: 1px dashed #b9c4cc; font-size: 12px; color: #5a6974; } .demo-ctl button { font-size: 12px; padding: 2px 10px; } .demo-ctl b { color: #14212b; }form { display: grid; gap: 10px; } .field { display: grid; gap: 4px; } .field > label { display: block; font-size: 13px; color: #14212b; font-weight: 600; } input[type="tel"], input[type="email"], input[type="text"] { font: inherit; color: #14212b; padding: 6px 10px; border: 1px solid #7f8d97; border-radius: 6px; width: 100%; } input::placeholder { color: #8a979f; } .hint { margin: 0; font-size: 12px; color: #5a6974; } .err { margin: 0; color: #b83a26; font-size: 13px; } input[aria-invalid="true"] { border-color: #b83a26; } .ok { margin: 0; color: #0e6b6b; font-size: 13px; } .ok:empty, .err:empty { display: none; } .need { font-weight: 400; font-size: 12px; color: #5a6974; } .acts3 { display: flex; flex-wrap: wrap; gap: 8px; } textarea { font: inherit; padding: 6px 10px; border: 1px solid #7f8d97; border-radius: 6px; width: 100%; } .clash { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid #b83a26; border-radius: 8px; background: #fdf3f1; } .clash p { margin: 0; }</style>
 </head>
 <body>
 <div class="demo-ctl" role="group" aria-label="데모 조작"><button type="button" id="other">다른 사람이 먼저 저장(흉내)</button> 저장된 공지: <b id="sv"></b></div>
@@ -126,14 +126,14 @@ Array.prototype.forEach.call(document.querySelectorAll('.reset'), function (b) {
 var SV = { text: "11월 모임은 23일 오전 10시, 공원 정문에서 만나요.", ver: 1, by: '' }, mine = 1, tx = document.getElementById('tx'), st = document.getElementById('st'), clash = document.getElementById('clash');
 function drawSv() { document.getElementById('sv').textContent = SV.text + (SV.by ? ' (' + SV.by + ' 님)' : ' (나)'); }
 tx.value = SV.text; drawSv();
-document.getElementById('other').addEventListener('click', function () { if (SV.by) return; SV = { text: '11월 모임은 23일 오전 10시, 공원 후문에서 만나요. 정문은 공사 중이에요.', ver: 2, by: '바다' }; drawSv(); });
-function put() { SV = { text: tx.value, ver: SV.ver + 1, by: '' }; mine = SV.ver; clash.hidden = true; st.textContent = '저장했어요.'; drawSv(); }
+document.getElementById('other').addEventListener('click', function () { if (SV.by) return; SV = { text: '11월 모임은 23일 오전 10시, 공원 후문에서 만나요. 정문은 공사 중이에요.', ver: SV.ver + 1, by: '바다' }; drawSv(); });
+function put() { SV = { text: tx.value, ver: SV.ver + 1, by: '' }; mine = SV.ver; clash.hidden = true; clash.setAttribute('role', 'alert'); clash.style.borderColor = ''; clash.style.background = ''; st.textContent = '저장했어요.'; drawSv(); }
 document.getElementById('save').addEventListener('click', function () {
   // 내가 불러온 판(mine)보다 새 판이 있으면 덮지 않고 알린다. 내 글은 칸에 그대로 둔다
   if (SV.ver > mine) {
     clash.innerHTML = '<p><b>그사이 ' + SV.by + ' 님이 먼저 고쳤어요.</b> 내가 쓴 글은 칸에 그대로 있어요.</p><p class="muted">' + esc(SV.by) + ' 님 글: ' + esc(SV.text) + '</p><div class="acts3"><button type="button" id="take">' + SV.by + ' 님 글 불러와 다시 고치기</button><button type="button" id="over">내 글로 저장</button></div>';
     clash.hidden = false; st.textContent = '';
-    document.getElementById('take').addEventListener('click', function () { tx.value = SV.text; mine = SV.ver; clash.hidden = true; tx.focus(); });
+    document.getElementById('take').addEventListener('click', function () { var my = tx.value; tx.value = SV.text; mine = SV.ver; clash.innerHTML = '<p class="muted">내가 쓴 글(옮겨 쓸 때 보세요): ' + esc(my) + '</p>'; clash.removeAttribute('role'); clash.style.borderColor = '#e3e8ec'; clash.style.background = '#f3f6f7'; tx.focus(); });
     document.getElementById('over').addEventListener('click', put);
     return;
   }

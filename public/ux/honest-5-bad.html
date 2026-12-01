@@ -124,7 +124,7 @@ Array.prototype.forEach.call(document.querySelectorAll('.reset'), function (b) {
 
 var n = 0, res = document.querySelector('.result'), start = document.getElementById('start');
 document.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b && !b.closest('.demo-ctl') && !b.classList.contains('reset')) { n++; document.getElementById('cnt').textContent = n + '번'; } }, true);
-function finish() { document.getElementById('plan').querySelector('p').textContent = '해지함 · 12월 3일까지 쓸 수 있어요'; start.remove(); res.textContent = '구독을 해지했어요. 12월 3일까지 쓸 수 있어요.'; }
+function finish() { document.getElementById('plan').querySelector('p').textContent = '12월 3일에 해지돼요. 그때까지 쓸 수 있어요.'; start.remove(); res.textContent = '구독을 해지했어요. 12월 3일까지 쓸 수 있어요.'; }
 var STEPS = [["정말 떠나실 건가요?","플러스를 해지하면 모임 사진 보관과 광고 없는 화면을 더 쓸 수 없어요.","혜택 계속 받기"],["50% 할인을 드릴게요","3달 동안 월 2,450원에 계속 쓸 수 있어요.","할인받고 계속 쓰기"],["떠나는 이유를 알려 주세요","",""],["마지막 단계예요","아래 버튼을 눌러야 해지 신청이 끝나요.",""]], step = document.getElementById('step'), i = -1;
 function show(k) {
   i = k; var s = STEPS[k];

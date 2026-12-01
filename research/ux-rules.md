@@ -120,6 +120,11 @@ design-agent에 화면 값(색·글자·여백) 말고 UX 확인 목록을 넣�
   - 버튼: https://design-system.service.gov.uk/components/button/
   - 오류 메시지: https://design-system.service.gov.uk/components/error-message/
   - 완료 페이지: https://design-system.service.gov.uk/patterns/confirmation-pages/
+  - 검증(2026-11-26 직접 읽음. 공백·하이픈 같은 군더더기 글자는 무시하고, 칸을 떠날 때가 아니라 제출할 때 검사): https://design-system.service.gov.uk/patterns/validation/
+  - 전화번호(2026-11-26 직접 읽음. 공백·하이픈·괄호를 받는다): https://design-system.service.gov.uk/patterns/telephone-numbers/
+- Chrome Modern Web Guidance(Apache 2.0, Chrome·Edge·Firefox·MDN 팀, 2026-11-26 직접 읽음)
+  - 한글 조합 중 Enter: https://github.com/GoogleChrome/modern-web-guidance-src/blob/main/guides/forms/ime-safe-enter-submit/guide.md
+  - 입력 뒤 검증(고치면 오류가 바로 사라짐): https://github.com/GoogleChrome/modern-web-guidance-src/blob/main/guides/forms/validate-input-after-interaction/guide.md
 - Apple 경고창: https://developer.apple.com/design/human-interface-guidelines/alerts
 - WCAG 2.2: https://www.w3.org/TR/WCAG22/. 기준마다 Understanding 페이지(https://www.w3.org/WAI/WCAG22/Understanding/ 아래 keyboard, no-keyboard-trap, content-on-hover-or-focus, status-messages, error-identification, error-suggestion)
 - Fluent Dialog: https://fluent2.microsoft.design/components/web/react/core/dialog/usage

@@ -37,7 +37,7 @@ dialog h2 { margin: 0 0 4px; font-size: 15px; }
 dialog p { margin: 0 0 12px; }
 .acts { display: flex; justify-content: flex-end; gap: 8px; }
 [hidden] { display: none !important; }
-form { display: grid; gap: 10px; } .field { display: grid; gap: 4px; } .field > label { font-size: 13px; color: #14212b; font-weight: 600; } input[type="tel"], input[type="email"], input[type="text"] { font: inherit; color: #14212b; padding: 6px 10px; border: 1px solid #7f8d97; border-radius: 6px; width: 100%; } input::placeholder { color: #8a979f; } .hint { margin: 0; font-size: 12px; color: #5a6974; } .err { margin: 0; color: #b83a26; font-size: 13px; } input[aria-invalid="true"] { border-color: #b83a26; } .ok { margin: 0; color: #0e6b6b; font-size: 13px; } .ok:empty, .err:empty { display: none; } .need { font-weight: 400; font-size: 12px; color: #5a6974; }</style>
+form { display: grid; gap: 10px; } .field { display: grid; gap: 4px; } .field > label { display: block; font-size: 13px; color: #14212b; font-weight: 600; } input[type="tel"], input[type="email"], input[type="text"] { font: inherit; color: #14212b; padding: 6px 10px; border: 1px solid #7f8d97; border-radius: 6px; width: 100%; } input::placeholder { color: #8a979f; } .hint { margin: 0; font-size: 12px; color: #5a6974; } .err { margin: 0; color: #b83a26; font-size: 13px; } input[aria-invalid="true"] { border-color: #b83a26; } .ok { margin: 0; color: #0e6b6b; font-size: 13px; } .ok:empty, .err:empty { display: none; } .need { font-weight: 400; font-size: 12px; color: #5a6974; } .acts3 { display: flex; flex-wrap: wrap; gap: 8px; }</style>
 </head>
 <body>
 <div class="app">
@@ -128,6 +128,7 @@ Array.prototype.forEach.call(document.querySelectorAll('.reset'), function (b) {
 var nm = document.getElementById('nm'), ph = document.getElementById('ph'), go = document.getElementById('go'), ok = document.querySelector('.ok');
 function digits() { return ph.value.replace(/\D/g, ''); }
 function check() { return nm.value.trim() && /^01\d{9}$/.test(digits()); }
+[nm, ph].forEach(function (inp) { inp.addEventListener('input', function () { if (inp.getAttribute('aria-invalid') === 'true' && (inp === nm ? nm.value.trim() : /^01\d{9}$/.test(digits()))) say(inp, ''); }); });
 function say(inp, msg) { document.getElementById(inp.id + '-e').textContent = msg; if (msg) inp.setAttribute('aria-invalid', 'true'); else inp.removeAttribute('aria-invalid'); }
 go.addEventListener('click', function (e) {
   e.preventDefault(); ok.textContent = '';

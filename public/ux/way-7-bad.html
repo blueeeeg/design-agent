@@ -137,11 +137,12 @@ document.getElementById('b-reload').addEventListener('click', function () { bDra
 function onAct(fn) { document.addEventListener('click', function (ev) { var a = ev.target.closest('[data-act]'); if (a) fn(a.dataset.act, a, ev); }); }
 
 var S = [["해님 빵집","꽃길동",300,"11월 2일"],["둥근 빵집","꽃길동",650,"10월 20일"],["달빛 베이커리","솔밭동",1200,"11월 8일"],["아침 빵집","솔밭동",900,"9월 30일"]], D = { dong: '전체', sort: '가까운 순' }, live = D;
+function md(t) { var m = t.match(/(\d+)월 (\d+)일/); return +m[1] * 100 + +m[2]; }
 // 주소 줄은 브라우저처럼 풀어 쓴 글자로 보인다
 function q(f) { return '/shops?dong=' + f.dong + '&sort=' + f.sort; }
 function listHtml(f) {
   var top = "<h2 class=\"scr\">빵집</h2><div class=\"acts3\" role=\"group\" aria-label=\"동네\"><button type=\"button\" data-act=\"dong\" data-v=\"전체\" aria-pressed=\"false\">전체</button><button type=\"button\" data-act=\"dong\" data-v=\"꽃길동\" aria-pressed=\"false\">꽃길동</button><button type=\"button\" data-act=\"dong\" data-v=\"솔밭동\" aria-pressed=\"false\">솔밭동</button></div><div class=\"acts3\" role=\"group\" aria-label=\"정렬\"><button type=\"button\" data-act=\"sort\" data-v=\"가까운 순\" aria-pressed=\"false\">가까운 순</button><button type=\"button\" data-act=\"sort\" data-v=\"새로 연 순\" aria-pressed=\"false\">새로 연 순</button></div>";
-  var rows = S.filter(function (s) { return f.dong === '전체' || s[1] === f.dong; }).sort(function (a, b) { return f.sort === '가까운 순' ? a[2] - b[2] : (b[3] > a[3] ? 1 : -1); });
+  var rows = S.filter(function (s) { return f.dong === '전체' || s[1] === f.dong; }).sort(function (a, b) { return f.sort === '가까운 순' ? a[2] - b[2] : (md(b[3]) - md(a[3])); });
   return top + '<div class="shops">' + rows.map(function (s) { return '<div class="row"><span class="name">' + s[0] + ' <span class="muted">· ' + s[1] + ' · ' + (s[2] >= 1000 ? (s[2] / 1000) + 'km' : s[2] + 'm') + '</span></span><button type="button" data-act="open" data-v="' + s[0] + '">보기</button></div>'; }).join('') + '</div>';
 }
 B.screens.list = function (e) {

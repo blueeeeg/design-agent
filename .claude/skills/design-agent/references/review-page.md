@@ -3,7 +3,7 @@
 리뷰를 글로만 주면 무엇이 바뀌는지 안 보이고, 긴 리뷰는 어디부터 읽을지 모른다(2026-11-10 사용자). 리뷰를 다 쓰면 `review.json`으로 적고 페이지 하나로 만들어 연다. 대화에는 「먼저 고칠 셋」 세 줄과 페이지 경로만 답한다.
 
 ```
-node .claude/skills/design-agent/scripts/review-page.mjs 리뷰폴더/review.json
+node <스킬>/scripts/review-page.mjs 리뷰폴더/review.json
 open 리뷰폴더/review.html
 ```
 

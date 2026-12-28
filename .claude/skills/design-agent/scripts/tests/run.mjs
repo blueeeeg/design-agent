@@ -7,6 +7,7 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, unlinkSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { visualCriteria, screenRules, ariaHideDecor, visualLines, readSrc } from './coverage.mjs';
+import { checkPlugin } from './plugin.mjs';
 import { execFile } from 'node:child_process';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -140,9 +141,15 @@ if (!filter.length && !update) {
   });
   rmSync(tmp, { recursive: true, force: true });
   console.log(`aria-hidden 변형: 바뀌는 시험 화면 ${variants.length}개 중 ${same}개가 결과 같음`);
+
+  // 3. 플러그인으로 깔린 모양(링크를 푼 복사본, node_modules 없음, 다른 폴더에서 실행)으로도 도나
+  const plug = checkPlugin(ROOT);
+  if (plug.length) extraFail++;
+  for (const p of plug) console.log(`✗ 플러그인 모양: ${p}`);
+  if (!plug.length) console.log('플러그인 모양: 다른 폴더에서 추천·이름 찾기가 돌고, jsdom이 없으면 한 줄로 알린다');
 }
 
 const sec = ((Date.now() - t0) / 1000).toFixed(1);
-console.log(`\n${chosen.length}개 중 ${chosen.length - failed}개 통과${extraFail ? ` · 기준 세기·변형에서 ${extraFail}건 실패` : ''} · ${sec}초`);
+console.log(`\n${chosen.length}개 중 ${chosen.length - failed}개 통과${extraFail ? ` · 기준 세기·변형·플러그인 모양에서 ${extraFail}건 실패` : ''} · ${sec}초`);
 if (changed) console.log('출력이 바뀐 검사가 있다. 차이를 보고 의도한 변경이면 npm run test:skill -- --update, 아니면 스크립트를 고친다');
 process.exit(failed || extraFail ? 1 : 0);

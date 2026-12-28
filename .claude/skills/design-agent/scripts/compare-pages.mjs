@@ -27,10 +27,11 @@ for (const f of files) {
     else list.push({ label: basename(f, '.json'), sig: j.sig || j });
   } else {
     // check-visual.mjs --json은 글자가 없으면 2로 끝나도 JSON을 낸다. 오류 코드와 상관없이 출력을 읽는다
-    let out;
-    try { out = execFileSync(process.execPath, [join(HERE, 'check-visual.mjs'), f, '--json'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { out = e.stdout; }
+    let out, err = '';
+    try { out = execFileSync(process.execPath, [join(HERE, 'check-visual.mjs'), f, '--json'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }); } catch (e) { out = e.stdout; err = e.stderr || ''; }
     let sig = null;
     try { sig = JSON.parse(out).sig; } catch (e) { sig = null; }
+    if (!sig && err.startsWith('jsdom이 없어')) { console.error(err.trim()); process.exit(2); }
     if (!sig) { console.error(`${f}: 재지 못해 빼고 견준다(파일이 없거나 HTML이 아니다)`); continue; }
     list.push({ label: basename(f, extname(f)), sig });
   }

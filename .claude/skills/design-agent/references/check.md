@@ -9,17 +9,17 @@
 먼저 자동 검사를 돌린다. HTML 파일이면 된다. 두 검사 모두 같은 `--sel`을 넣는다. 본문 크기, 누를 곳, 입력칸 글자 기준이 조건에 따라 바뀐다(여럿이 쓰는 태블릿이면 본문 18px·누를 곳 48px, 매일 쓰는 데스크톱이면 14px·24px. 값은 `scripts/params.mjs --sel …`로 본다).
 
 ```
-node .claude/skills/design-agent/scripts/check-screen.mjs 만든화면.html --sel platform=mobile,skill=first,device=shared,content=photo --action once
+node <스킬>/scripts/check-screen.mjs 만든화면.html --sel platform=mobile,skill=first,device=shared,content=photo --action once
 ```
 
 화면을 자바스크립트로 그렸으면 두 검사 모두 `--run-scripts`를 붙인다(내가 만든 파일에만). 안 붙이면 빈 뼈대만 보고 「걸린 것 없음」이 나온다(2026-11-06 효과 비교). check-screen은 그런 파일을 알아보면 다시 돌리라고 알린다.
 
-이름 없는 버튼, 번호가 두 번 붙은 단계 표시(`<ol>` 번호 + 글의 번호), 결제·송금 버튼 두 번 눌림 방지 없음, 위험 버튼에 첫 초점을 두고 열리는 지우기 확인창, 오류를 토스트로만, 상태를 색만으로, 사진 목록에 스피너, 작은 누를 곳, 경계 없는 띄운 층, 굵은 글자 남발, 빈 화면 없음, 목록 항목 구조 제각각, 보라 그라데이션·이모지 제목 같은 기본값, AI 글투(과장 문구, 「A가 아니라 B」 문장, 근거 없는 큰 숫자, 대시 남발)를 찾는다. 브라우저 기본 확인창(`confirm()`), 버튼이 둘인데 「확인·예」인 대화상자, 「정말 ~하시겠어요?」 제목, 입력이 맞을 때까지 잠긴 제출 버튼, 멈춤 없이 저절로 넘어가는 배너·영상(WCAG 2.2.2), 끌기로만 하는 순서 바꾸기(WCAG 2.5.7)도 찾는다. 「꼭 고칠 것」이 있으면 고치고 다시 돌린다. 그 서비스의 `design-rules.json`에 `constraints.browsers`가 있으면 `--rules`로 넣어 지원하는 가장 낮은 브라우저에서 안 되는 CSS도 찾는다. 따로 둔 CSS 파일은 `css-support.mjs --rules design-rules.json 파일.css`로 본다(빌드가 바꿔 주면 빌드한 CSS를 넣는다). `<link>`로 부른 CSS와 실제 크기·대비는 못 보니, 그다음 `check-visual.mjs`로 색·글자·여백을 재고(`node .claude/skills/design-agent/scripts/check-visual.mjs 만든화면.html --sel …`) 스크린샷을 원래 크기로 찍어 보고 아래를 하나씩 본다. 걸리면 고친 뒤 무엇을 고쳤는지 알린다.
+이름 없는 버튼, 번호가 두 번 붙은 단계 표시(`<ol>` 번호 + 글의 번호), 결제·송금 버튼 두 번 눌림 방지 없음, 위험 버튼에 첫 초점을 두고 열리는 지우기 확인창, 오류를 토스트로만, 상태를 색만으로, 사진 목록에 스피너, 작은 누를 곳, 경계 없는 띄운 층, 굵은 글자 남발, 빈 화면 없음, 목록 항목 구조 제각각, 보라 그라데이션·이모지 제목 같은 기본값, AI 글투(과장 문구, 「A가 아니라 B」 문장, 근거 없는 큰 숫자, 대시 남발)를 찾는다. 브라우저 기본 확인창(`confirm()`), 버튼이 둘인데 「확인·예」인 대화상자, 「정말 ~하시겠어요?」 제목, 입력이 맞을 때까지 잠긴 제출 버튼, 멈춤 없이 저절로 넘어가는 배너·영상(WCAG 2.2.2), 끌기로만 하는 순서 바꾸기(WCAG 2.5.7)도 찾는다. 「꼭 고칠 것」이 있으면 고치고 다시 돌린다. 그 서비스의 `design-rules.json`에 `constraints.browsers`가 있으면 `--rules`로 넣어 지원하는 가장 낮은 브라우저에서 안 되는 CSS도 찾는다. 따로 둔 CSS 파일은 `css-support.mjs --rules design-rules.json 파일.css`로 본다(빌드가 바꿔 주면 빌드한 CSS를 넣는다). `<link>`로 부른 CSS와 실제 크기·대비는 못 보니, 그다음 `check-visual.mjs`로 색·글자·여백을 재고(`node <스킬>/scripts/check-visual.mjs 만든화면.html --sel …`) 스크린샷을 원래 크기로 찍어 보고 아래를 하나씩 본다. 걸리면 고친 뒤 무엇을 고쳤는지 알린다.
 
 화면을 여러 장 만들었으면 화면끼리 견준다. 화면이 늘수록 버튼 색·모서리·제목 크기가 조금씩 어긋나는 것이 AI로 만든 화면의 큰 불만이다(2026-11-03 조사).
 
 ```
-node .claude/skills/design-agent/scripts/compare-pages.mjs home.html list.html pay.html
+node <스킬>/scripts/compare-pages.mjs home.html list.html pay.html
 ```
 
 바탕, 본문 크기, 서체, h1~h3 크기, 주 버튼(색·모서리·높이·글자), 문장 안 링크 색, 모서리 값, 「비슷하지만 다른 색」(#2563eb와 #2a5fe0처럼)을 견준다. 어긋난 곳은 한쪽으로 맞춘다.

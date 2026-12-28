@@ -148,21 +148,21 @@
 
 ## 검사
 
-저장소 맨 위에서 돌렸다(2026-11-04).
+이렇게 돌렸다(2026-11-04).
 
 ```
-node .claude/skills/design-agent/scripts/check-screen.mjs .claude/skills/design-agent/examples/shop-list/index.html --sel platform=mobile,skill=occasional,device=personal,content=photo --action none
-node .claude/skills/design-agent/scripts/check-visual.mjs .claude/skills/design-agent/examples/shop-list/index.html --run-scripts --sel platform=mobile,skill=occasional,device=personal,content=photo
+node <스킬>/scripts/check-screen.mjs <스킬>/examples/shop-list/index.html --sel platform=mobile,skill=occasional,device=personal,content=photo --action none
+node <스킬>/scripts/check-visual.mjs <스킬>/examples/shop-list/index.html --run-scripts --sel platform=mobile,skill=occasional,device=personal,content=photo
 
-node .claude/skills/design-agent/scripts/check-screen.mjs .claude/skills/design-agent/examples/admin-table/index.html --sel platform=desktop,skill=daily,device=personal,content=numbers --action light
-node .claude/skills/design-agent/scripts/check-screen.mjs .claude/skills/design-agent/examples/admin-table/index.html --sel platform=desktop,skill=daily,device=personal,content=numbers --action irreversible
-node .claude/skills/design-agent/scripts/check-visual.mjs .claude/skills/design-agent/examples/admin-table/index.html --run-scripts --sel platform=desktop,skill=daily,device=personal,content=numbers
+node <스킬>/scripts/check-screen.mjs <스킬>/examples/admin-table/index.html --sel platform=desktop,skill=daily,device=personal,content=numbers --action light
+node <스킬>/scripts/check-screen.mjs <스킬>/examples/admin-table/index.html --sel platform=desktop,skill=daily,device=personal,content=numbers --action irreversible
+node <스킬>/scripts/check-visual.mjs <스킬>/examples/admin-table/index.html --run-scripts --sel platform=desktop,skill=daily,device=personal,content=numbers
 
-node .claude/skills/design-agent/scripts/check-screen.mjs .claude/skills/design-agent/examples/kiosk-booking/index.html --sel platform=tablet,skill=first,device=shared,content=text --action once
-node .claude/skills/design-agent/scripts/check-visual.mjs .claude/skills/design-agent/examples/kiosk-booking/index.html --run-scripts --sel platform=tablet,skill=first,device=shared,content=text
+node <스킬>/scripts/check-screen.mjs <스킬>/examples/kiosk-booking/index.html --sel platform=tablet,skill=first,device=shared,content=text --action once
+node <스킬>/scripts/check-visual.mjs <스킬>/examples/kiosk-booking/index.html --run-scripts --sel platform=tablet,skill=first,device=shared,content=text
 
-node .claude/skills/design-agent/scripts/check-screen.mjs .claude/skills/design-agent/examples/mobile-report/index.html --sel platform=mobile,skill=occasional,device=personal,content=numbers --action none
-node .claude/skills/design-agent/scripts/check-visual.mjs .claude/skills/design-agent/examples/mobile-report/index.html --run-scripts --sel platform=mobile,skill=occasional,device=personal,content=numbers
+node <스킬>/scripts/check-screen.mjs <스킬>/examples/mobile-report/index.html --sel platform=mobile,skill=occasional,device=personal,content=numbers --action none
+node <스킬>/scripts/check-visual.mjs <스킬>/examples/mobile-report/index.html --run-scripts --sel platform=mobile,skill=occasional,device=personal,content=numbers
 ```
 
 **결과**

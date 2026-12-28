@@ -1,0 +1,1 @@
+../../../../src/scripts/design-md-parts.js

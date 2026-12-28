@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { JSDOM, VirtualConsole } from 'jsdom';
+import { loadJsdom } from './load-jsdom.mjs';
 import { paramsFor } from './params.mjs';
 import { readBrowsers, findUnsupported, supportLine } from './css-support.mjs';
 
@@ -24,6 +24,7 @@ const rules = arg('--rules') ? JSON.parse(readFileSync(arg('--rules'), 'utf8')) 
 if (rules && args.includes('--house')) rules.house = true;
 
 const raw = readFileSync(file, 'utf8');
+const { JSDOM, VirtualConsole } = await loadJsdom();
 // 스크립트로 그리는 화면은 정적 HTML이 뼈대뿐이라 검사할 것이 거의 없다(2026-11-06 효과 비교에서 스킬이 만든 화면 둘이 정적 글자 8~9자)
 const runScripts = args.includes('--run-scripts');
 let html = raw;

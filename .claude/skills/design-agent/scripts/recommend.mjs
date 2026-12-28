@@ -12,9 +12,9 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { paramsFor, PARAM } from './params.mjs';
 import { readBrowsers, browsersText, unsupported } from './css-support.mjs';
-import { motionTokens, motionSection, voiceSection } from '../../../../src/scripts/design-md-parts.js';
+import { motionTokens, motionSection, voiceSection } from './design-md-parts.js';
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..');
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..'); // 스킬 폴더. data/는 저장소 맨 위 data/로 가는 링크이고 플러그인으로 깔면 내용이 복사된다
 const read = f => JSON.parse(readFileSync(join(ROOT, 'data', f), 'utf8'));
 const axesData = read('axes.json');
 const elementsData = read('elements.json');

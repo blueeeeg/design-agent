@@ -2,11 +2,11 @@
 // 조건(--sel)에서 기본값(최소 누를 곳, 기본 글자 크기, 행 높이, 여백 단계)을 계산한다. recommend.mjs DESIGN.md·검사 스크립트와 같은 값이다(core.js resolve와 같은 계산)
 // 쓰는 법: node params.mjs --sel platform=tablet,skill=first,device=shared,content=text
 //          브라우저에서 잴 때는 출력 끝의 window.__designCond = … 줄을 visualReport 전에 붙인다
-import { readFileSync } from 'node:fs';
+import { readFileSync, realpathSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..');
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..'); // 스킬 폴더. data/는 저장소 맨 위 data/로 가는 링크이고 플러그인으로 깔면 내용이 복사된다
 const axesData = JSON.parse(readFileSync(join(ROOT, 'data', 'axes.json'), 'utf8'));
 const VISIBLE = axesData.axes.filter(a => !a.hidden);
 export const PARAM = { targetMin: ['최소 터치·클릭 영역', 24], fontBase: ['기본 글자 크기', 14], rowHeight: ['목록 행 높이', 44], space: ['여백 단계', 8] };
@@ -41,7 +41,7 @@ export function condFor(sel) {
   return { ...sel, ...params, src: paramSrc, bodyMin: conv ? conv.v : 14, bodySrc: conv ? conv.src : '흔한 하한', inputMin: input };
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+if (process.argv[1] && fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) { // ~/.claude가 링크여도 돌게
   const args = process.argv.slice(2);
   const i = args.indexOf('--sel');
   const sel = Object.fromEntries((i >= 0 ? args[i + 1] : '').split(',').filter(Boolean).map(kv => kv.split('=')));

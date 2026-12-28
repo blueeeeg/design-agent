@@ -372,6 +372,15 @@
       "has": ["링크로 걸지 않았다: javascript:alert(1)", "where가 있는데 읽은 저장소(repo"],
       "not": ["이름 없는 버튼"]
     },
+    {
+      "name": "review-page-compare",
+      "why": "디자인 원본과 만든 화면을 견준 결과. 판정이 빈 줄, 거르지 않은 「다름」, 이유 없는 「못 봄」, 짝이 없는 사진을 알리고, 만든 페이지는 우리 검사기로 재서 고칠 것이 없어야 한다",
+      "run": ["review-page.mjs", "scripts/fixtures/review/compare.json", "--out", "scripts/tests/out/compare.html"],
+      "then": ["check-visual.mjs", "scripts/tests/out/compare.html", "--run-scripts", "--sel", "platform=mobile,skill=occasional,device=personal,content=text"],
+      "exit": 2,
+      "has": ["인터랙션 「응답이 늦을 때」: 판정(verdict", "화면 「결제 실패」: 「다름」인데 무엇을 걸렀는지", "화면 「빈 장바구니」: 왜 못 봤는지", "화면 「검색」: 나란히 볼 사진", "exit 0]", "검사로 잡힌 고칠 것 없음"],
+      "not": ["화면 「장바구니」", "화면 「주문 완료」", "완료 창이 저절로 닫힘」:"]
+    },
     { "name": "review-page-no-file", "run": ["review-page.mjs"], "exit": 1, "has": ["리뷰 파일을 넣어 주세요"] },
     {
       "name": "palette-blue",

@@ -66,4 +66,6 @@ open 리뷰폴더/review.html
 - `where`: 코드에서 고칠 곳(2026-11-11). 항목마다 `file`(저장소 기준 경로, 이 PC 경로는 알린다), `line`, `what`(무엇인지), `before`(지금), `after`(고친 뒤, 「복사」는 이것만 복사한다), `uses`(바뀌는 범위), `sure: false`(같은 이름이 여러 곳이라 후보). 토큰(`--이름:`)을 바꾸는데 `uses`가 없으면 알린다. 못 찾았으면 `{ "missing": "무엇으로 찾았는지" }`
 - `fixes`: 나머지 고칠 곳. `level`은 꼭·권장·확인, `fail`은 실패 이름(`failures.md`). 먼저 고칠 셋과 같은 것이면 `top`에 그 번호를 넣어 연결한다. `shots`·`changes`·`css`·`code`·`where`를 넣으면 「고친 모습 보기」(`where`만 있으면 「코드에서 고칠 곳 보기」)로 접혀 붙는다
 - 글(`body`, `fixes[].text`)에서 `- `로 시작하는 줄은 목록이 된다. 자리마다 다르게 고칠 것(이모지: 고르기 칸은 빼고, 방식 카드는 선 아이콘)은 이렇게 줄을 나눠 쓴다(`visual-basics.md` 「이모지」)
+- `screens`: 디자인 원본과 만든 화면의 짝(`references/compare-design.md`). `{ "name": "주문 완료", "state": "로그인 전, 390px", "design": "원본.png", "built": "화면.png", "verdict": "맞음·다름·못 봄 중 하나", "checked": "「다름」일 때 무엇을 걸렀나", "note": "무엇이 다른지, 왜 못 봤는지" }`
+- `interactions`: 눌러 보고 시간을 잰 목록. `{ "what": "완료 창이 저절로 닫힘", "expected": "20초", "actual": "21초(잰 것)", "verdict": "다름", "checked": "세 번 재서 모두 21초" }`. 둘 다 판정이 비었거나 「다름」에 `checked`가 없으면 알린다. 「맞음」은 접어 둔다
 - 시험 리뷰: `scripts/fixtures/review/review.json`(`npm run test:skill`이 페이지를 만들고 우리 검사기로 잰다)

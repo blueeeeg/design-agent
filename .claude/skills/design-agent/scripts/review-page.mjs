@@ -46,18 +46,20 @@ const LEVEL = { '꼭': '꼭 고칠 것', '권장': '고치기 권함', '확인':
 
 // 고친 모습: 고치기 전·후 사진, 바뀐 것, 넣은 CSS·코드. 먼저 고칠 셋 카드와 나머지 고칠 곳(접어서)이 같이 쓴다
 const block = (label, code) => code ? `<div class="code"><div class="code-head"><span>${label}</span><button type="button" class="copy">복사</button></div><pre><code>${esc(code)}</code></pre></div>` : '';
-const detail = (t, name) => {
-  const shots = t.shots && (t.shots.before || t.shots.after) ? `
+// 사진 두 장: 넓으면 나란히, 좁으면 버튼으로 바꿔 본다. 고치기 전·후와 디자인 원본·만든 화면이 같이 쓴다
+const pair = (a, b, la, lb, name) => `
       <div class="shots" data-show="after">
         <div class="switch" role="group" aria-label="${esc(name)} 사진 보기">
-          <button type="button" data-v="before" aria-pressed="false">고치기 전</button>
-          <button type="button" data-v="after" aria-pressed="true">고친 뒤</button>
+          <button type="button" data-v="before" aria-pressed="false">${la}</button>
+          <button type="button" data-v="after" aria-pressed="true">${lb}</button>
         </div>
         <div class="pair">
-          <figure class="before">${img(t.shots.before, `${name} 고치기 전`)}<figcaption>고치기 전</figcaption></figure>
-          <figure class="after">${img(t.shots.after, `${name} 고친 뒤`)}<figcaption>고친 뒤</figcaption></figure>
+          <figure class="before">${img(a, `${name} ${la}`)}<figcaption>${la}</figcaption></figure>
+          <figure class="after">${img(b, `${name} ${lb}`)}<figcaption>${lb}</figcaption></figure>
         </div>
-      </div>` : '';
+      </div>`;
+const detail = (t, name) => {
+  const shots = t.shots && (t.shots.before || t.shots.after) ? pair(t.shots.before, t.shots.after, '고치기 전', '고친 뒤', name) : '';
   const changes = t.changes?.length ? `<h4>바뀐 것</h4><ol class="changes">${t.changes.map(c => `<li>${c.n != null ? `<span class="n" aria-hidden="true">${esc(c.n)}</span>` : '<span class="n n-none" aria-hidden="true"></span>'}<span>${c.n != null ? `<span class="sr">${esc(c.n)}번. </span>` : ''}${inline(c.text)}</span></li>`).join('')}</ol>` : '';
   const more = t.more?.length ? `<div class="more-shots">${t.more.map(m => `<figure>${img(m.src, m.caption || name)}<figcaption>${inline(m.caption || '')}</figcaption></figure>`).join('')}</div>` : '';
   return `${shots}${more}${changes}${where(t.where)}${block('넣은 CSS', t.css)}${block('코드', t.code)}${t.note ? `<p class="note">${inline(t.note)}</p>` : ''}`;
@@ -102,6 +104,26 @@ const byLevel = ['꼭', '권장', '확인'].map(lv => {
     </section>`;
 }).join('');
 
+// 디자인 원본과 견주기(references/compare-design.md): 화면 짝과 인터랙션 목록. 다름 → 못 봄 → 맞음 순서로 놓는다
+const VERDICTS = ['다름', '못 봄', '맞음'];
+const screens = R.screens || [], acts = R.interactions || [];
+const byVerdict = (items, render) => ['', ...VERDICTS].map(v => {
+  const its = items.filter(x => (VERDICTS.includes(x.verdict) ? x.verdict : '') === v);
+  if (!its.length) return '';
+  const inner = render(its);
+  const name = `${v || '판정 없음'} ${its.length}`;
+  return v === '맞음' ? `<details><summary>${name} · 펼쳐 보기</summary><div class="fold">${inner}</div></details>` : `<h3>${name}</h3>${inner}`;
+}).join('');
+const screenHtml = byVerdict(screens, its => its.map(s => `
+    <article class="fix">
+      <h4 class="screen">${inline(s.name)}</h4>
+      ${s.state ? `<p>${inline(s.state)}</p>` : ''}
+      ${s.design || s.built ? pair(s.design, s.built, '디자인 원본', '만든 화면', s.name) : ''}
+      ${s.note ? `<div class="body">${rich(s.note)}</div>` : ''}
+      ${s.checked ? `<p>거른 것: ${inline(s.checked)}</p>` : ''}
+    </article>`).join(''));
+const actHtml = byVerdict(acts, its => `<ul class="patterns">${its.map(a => `<li><strong>${inline(a.what)}</strong><dl><dt>기대</dt><dd>${inline(a.expected)}</dd><dt>실제</dt><dd>${inline(a.actual)}</dd>${a.checked ? `<dt>거름</dt><dd>${inline(a.checked)}</dd>` : ''}</dl></li>`).join('')}</ul>`);
+
 const fold = (title, inner, open = false) => inner ? `<details${open ? ' open' : ''}><summary>${title}</summary><div class="fold">${inner}</div></details>` : '';
 const patterns = R.patterns?.length ? `<ul class="patterns">${R.patterns.map(p => `<li><strong>${esc(p.name)}</strong><dl><dt>지금</dt><dd>${inline(p.now)}</dd><dt>추천</dt><dd>${inline(p.rec)}</dd><dt>판단</dt><dd>${inline(p.verdict)}</dd></dl></li>`).join('')}</ul>` : '';
 
@@ -130,6 +152,7 @@ const html = `<!doctype html>
   .fix { border: 1px solid var(--line); border-radius: 12px; padding: 24px; margin: 0 0 24px; }
   .fix h3 { display: flex; gap: 12px; align-items: baseline; }
   .num { flex: none; font-size: 15px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .screen { margin: 0 0 8px; font-size: 16px; color: var(--text); }
   .shots { margin: 16px 0; }
   .switch { display: none; gap: 8px; margin-bottom: 12px; }
   .switch button { min-height: 44px; padding: 0 16px; border: 1px solid var(--strong-line); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; font-size: 15px; }
@@ -216,7 +239,7 @@ const html = `<!doctype html>
     ${R.fails?.length ? `<p class="fails">해당하는 실패: ${R.fails.map(esc).join(', ')}</p>` : ''}
   </header>
 
-  <section class="judge-bar" aria-label="판정">
+  <section class="judge-bar" aria-label="판정"${R.top?.length || fixes.length ? '' : ' hidden'}>
     <p>항목마다 <strong>지적이 맞나</strong>와 <strong>처방을 쓸 수 있나</strong>를 골라 주세요. 다 고르지 않아도 됩니다. 고른 것은 이 브라우저에만 남습니다.</p>
     <p class="judge-actions"><span class="judge-count" aria-live="polite"></span> <button type="button" class="judge-save">판정 내려받기</button></p>
   </section>
@@ -227,6 +250,9 @@ const html = `<!doctype html>
   ${R.top.map(card).join('')}` : ''}
 
   ${byLevel ? `<h2>고칠 곳 ${fixes.length}</h2>${byLevel}` : ''}
+
+  ${screens.length ? `<h2>화면 견주기 ${screens.length}</h2>${screenHtml}` : ''}
+  ${acts.length ? `<h2>인터랙션 ${acts.length}</h2>${actHtml}` : ''}
 
   <h2>더 보기</h2>
   ${fold('잘한 곳', list(R.good), true)}
@@ -317,6 +343,15 @@ named.forEach(([name, t]) => (t.where || []).forEach(w => {
   // 토큰(CSS 변수) 값을 바꾸면 그 토큰을 쓰는 곳이 다 바뀐다. 몇 군데인지 같이 쓴다
   if (/--[\w-]+\s*:/.test(`${w.before || ''}\n${w.after || ''}`) && !w.uses) warn.push(`${name}: 「${w.file || ''}」 토큰 값을 바꾸면 쓰는 곳이 다 바뀐다. uses에 몇 군데인지(코드에서 본 것)`);
 }));
+
+// 11. 디자인 원본과 견주기. 판정이 빈 줄은 안 본 것이고, 「다름」은 거르고 나서 쓴다
+[...screens.map(s => [`화면 「${s.name || ''}」`, s]), ...acts.map(a => [`인터랙션 「${a.what || ''}」`, a])].forEach(([name, x]) => {
+  if (!VERDICTS.includes(x.verdict)) warn.push(`${name}: 판정(verdict: 맞음·다름·못 봄)이 없다`);
+  if (x.verdict === '다름' && !x.checked) warn.push(`${name}: 「다름」인데 무엇을 걸렀는지(checked)가 없다. 찍은 조건, 원본 날짜, 원본 오류, 정한 동작을 본다`);
+  if (x.verdict === '못 봄' && !x.note && !x.actual) warn.push(`${name}: 왜 못 봤는지가 없다`);
+});
+screens.forEach(s => { if (s.verdict !== '못 봄' && !(s.design && s.built)) warn.push(`화면 「${s.name || ''}」: 나란히 볼 사진(design·built)이 없다`); });
+acts.forEach(a => { if ((a.verdict === '맞음' || a.verdict === '다름') && !(a.expected && a.actual)) warn.push(`인터랙션 「${a.what || ''}」: 기대(expected)와 실제(actual)를 둘 다 쓴다`); });
 
 writeFileSync(out, html);
 console.log(`리뷰 페이지: ${out}${warn.length ? `\n넘기기 전에 볼 것 ${warn.length}개(references/visual-basics.md 「고치는 사람이 그대로 움직일 수 있게」)\n${warn.map(w => `- ${w}`).join('\n')}` : ''}`);

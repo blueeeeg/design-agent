@@ -1,0 +1,61 @@
+{
+  "title": "예시 가게 원본과 견주기",
+  "date": "2026-12-28",
+  "context": [
+    "본 폭: 390px"
+  ],
+  "screens": [
+    {
+      "name": "장바구니",
+      "state": "상품 2개, 390px",
+      "design": "before.svg",
+      "built": "after.svg",
+      "verdict": "맞음"
+    },
+    {
+      "name": "주문 완료",
+      "state": "로그인 전, 390px",
+      "design": "before.svg",
+      "built": "after.svg",
+      "verdict": "다름",
+      "checked": "찍은 조건, 원본 날짜, 원본 오류, 정한 동작 모두 해당 없음",
+      "note": "제목 아래 여백이 원본 24px, 화면 16px(잰 것)"
+    },
+    {
+      "name": "결제 실패",
+      "verdict": "다름",
+      "design": "before.svg",
+      "built": "after.svg"
+    },
+    {
+      "name": "빈 장바구니",
+      "verdict": "못 봄"
+    },
+    {
+      "name": "검색",
+      "design": "before.svg",
+      "verdict": "맞음"
+    }
+  ],
+  "interactions": [
+    {
+      "what": "완료 창이 저절로 닫힘",
+      "expected": "20초",
+      "actual": "21초(잰 것)",
+      "verdict": "다름",
+      "checked": "세 번 재서 모두 21초"
+    },
+    {
+      "what": "담기 연달아 누르기",
+      "expected": "한 번만 담김",
+      "actual": "한 번만 담김(눌러 본 것)",
+      "verdict": "맞음"
+    },
+    {
+      "what": "응답이 늦을 때"
+    }
+  ],
+  "unchecked": [
+    "다크 모드"
+  ]
+}

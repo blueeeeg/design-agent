@@ -1,4 +1,6 @@
 $ check-screen.mjs scripts/fixtures/studio-defaults.html
 [exit 0]
 검사: .claude/skills/design-agent/scripts/fixtures/studio-defaults.html
-걸린 것 없음. 이 검사가 못 보는 것(실제 크기, 대비, 흐름)은 스크린샷으로 확인한다
+해당하는 실패: 헷갈림 1 (이름 뜻과 고치는 순서: references/failures.md)
+- [확인 · 헷갈림] 갈 곳 없는 링크: 2곳(「시작하기 →」 #start, 「자세히 보기 →」 #more)의 주소가 비었거나 페이지에 없는 자리를 가리킨다. 눌러서 정말 옮겨지는지 본다. 화면 안에서 일을 하는 것이면 button으로, 갈 화면이 아직 없으면 넘길 때 그렇다고 적는다
+    위치: <a.btn>, <a.btn>

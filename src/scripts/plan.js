@@ -1,7 +1,7 @@
 // 내 서비스에 맞추기: 조건을 한 번 고르면 패턴마다 추천 방식을 한 목록으로 보여 주고, 다 고르면 AI용 디자인 규칙(DESIGN.md)을 만든다
 import { ACTION_AXIS, ANTI_DEFAULTS, PATTERNS, GROUP_ORDER, state, SAMPLE_BY_CONTENT, PARAM_META, findOpt, VISIBLE_AXES, resolve, describeFrom, scorePattern, reasonText, STRENGTH_LABEL, STRENGTH_HINT } from './core.js';
 import { esc } from './draw.js';
-import { motionTokens, motionSection, voiceSection } from './design-md-parts.js';
+import { headTokens, sizeTokens, motionTokens, motionSection, voiceSection } from './design-md-parts.js';
 import uxData from '../../data/ux.json';
 
 const BASE = (document.body.dataset.base || '/').replace(/\/?$/, '/');
@@ -95,11 +95,11 @@ function buildMarkdown(r) {
   const line = x => `- ${x.t}${x.src ? ` (${x.src})` : ''}`;
   return [
     '---',
+    ...headTokens(),
     'context:',
     ...VISIBLE_AXES.map(a => `  ${a.key}: ${p[a.key].id}   # ${p[a.key].label}`),
     ...(state.actionKind ? [`  action: ${state.actionKind}   # ${findOpt('action', state.actionKind).label}`] : []),
-    'layout:',
-    ...['targetMin', 'fontBase', 'rowHeight', 'space'].map((k, i) => `  ${['target-min', 'font-base', 'row-height', 'spacing'][i]}: ${r.params[k].value}px   # ${describeFrom(r.params[k].from)}`),
+    ...sizeTokens((k, name) => `${name}: ${r.params[k].value}px   # ${describeFrom(r.params[k].from)}`),
     ...motionTokens(p.skill.id),
     'brand: {}   # 색·서체·로고는 브랜드에서 채운다',
     '---',

@@ -24,6 +24,7 @@
       { "match": "글자가 상자 끝에 8px 안쪽으로", "why": "글자 위치는 레이아웃으로 잰다" },
       { "match": "같은 카드 안 글 시작선", "why": "시작선은 레이아웃으로 잰다" },
       { "match": "한 줄짜리 행이 글자보다", "why": "행 높이는 레이아웃으로 잰다" },
+      { "match": "그림이 깨져 보인다", "why": "jsdom은 그림을 받지 않는다" },
       { "match": "색 네모 안 글자 한두 개로 만든 로고", "why": "네모 크기는 레이아웃으로 잰다" }
     ]
   },
@@ -152,9 +153,9 @@
       "has": ["두 번 눌림 방지 없음", "<a>"]
     },
     { "name": "screen-good", "why": "좋은 예. 아무것도 걸리면 안 된다", "run": ["check-screen.mjs", "scripts/fixtures/good.html"], "exit": 0, "has": ["걸린 것 없음"] },
-    { "name": "screen-compare-home", "run": ["check-screen.mjs", "scripts/fixtures/compare-home.html"], "exit": 0, "has": ["걸린 것 없음"] },
+    { "name": "screen-compare-home", "run": ["check-screen.mjs", "scripts/fixtures/compare-home.html"], "exit": 0, "has": ["해당하는 실패: 헷갈림 1 (", "갈 곳 없는 링크"], "not": ["꼭 고칠 것", "고치기 권함"] },
     { "name": "screen-overflow", "run": ["check-screen.mjs", "scripts/fixtures/overflow.html"], "exit": 0, "has": ["걸린 것 없음"] },
-    { "name": "screen-studio-defaults", "run": ["check-screen.mjs", "scripts/fixtures/studio-defaults.html"], "exit": 0, "has": ["걸린 것 없음"] },
+    { "name": "screen-studio-defaults", "run": ["check-screen.mjs", "scripts/fixtures/studio-defaults.html"], "exit": 0, "has": ["해당하는 실패: 헷갈림 1 (", "갈 곳 없는 링크"], "not": ["꼭 고칠 것", "고치기 권함"] },
     { "name": "screen-box-relations", "run": ["check-screen.mjs", "scripts/fixtures/box-relations.html"], "exit": 0 },
     { "name": "screen-landing-kit", "run": ["check-screen.mjs", "scripts/fixtures/landing-kit.html"], "exit": 0 },
 
@@ -163,19 +164,19 @@
       "why": "예시는 맞게 만든 화면이다. 쇼핑 목록 가격을 표 숫자로 잡았던 일이 있다(2026-11-10)",
       "run": ["check-screen.mjs", "examples/shop-list/index.html", "--sel", "platform=mobile,skill=occasional,device=personal,content=photo", "--action", "none"],
       "exit": 0,
-      "has": ["걸린 것 없음"]
+      "has": ["해당하는 실패: 헷갈림 1 (", "갈 곳 없는 링크"], "not": ["꼭 고칠 것", "고치기 권함"]
     },
     {
       "name": "screen-example-admin-light",
       "run": ["check-screen.mjs", "examples/admin-table/index.html", "--sel", "platform=desktop,skill=daily,device=personal,content=numbers", "--action", "light"],
       "exit": 0,
-      "has": ["걸린 것 없음"]
+      "has": ["해당하는 실패: 헷갈림 1 (", "갈 곳 없는 링크"], "not": ["꼭 고칠 것", "고치기 권함"]
     },
     {
       "name": "screen-example-admin-irreversible",
       "run": ["check-screen.mjs", "examples/admin-table/index.html", "--sel", "platform=desktop,skill=daily,device=personal,content=numbers", "--action", "irreversible"],
       "exit": 0,
-      "has": ["걸린 것 없음"]
+      "has": ["해당하는 실패: 헷갈림 1 (", "갈 곳 없는 링크"], "not": ["꼭 고칠 것", "고치기 권함"]
     },
     {
       "name": "screen-example-kiosk",
@@ -430,6 +431,8 @@
     {"name": "tokens-vue-scss", "why": "단순 중첩 JSON과 Vue SCSS. 스크립트·:style·주석·SCSS 변수는 잡지 않는다", "run": ["check-tokens.mjs", "--tokens", "scripts/fixtures/tokens-nested.json", "scripts/fixtures/tokens-off.vue"], "exit": 1, "has": ["&:hover { background } · 가장 가까운 토큰 colors.primary", "0.8125rem · 1곳", "7px · 1곳", "토큰에 없는 값 3가지 3곳"], "not": ["#abcabc", "#999111"]},
     {"name": "tokens-none", "why": "토큰이 없는 파일을 주면 통과라고 하지 않는다", "run": ["check-tokens.mjs", "--tokens", "scripts/fixtures/good.html", "scripts/fixtures/tokens-off.vue"], "exit": 2, "has": ["토큰을 찾지 못한 파일", "견줄 토큰이 없어 재지 않음: 색(직접 쓴 값 1곳)", "통과가 아니다"], "not": ["토큰에 없는 값 없음"]},
     {"name": "tokens-link-unread", "why": "<link>로 부른 CSS를 안 넣었으면 통과라고 하지 않는다", "run": ["check-tokens.mjs", "--tokens", "scripts/fixtures/tokens-nested.json", "scripts/fixtures/tokens-on.html"], "exit": 2, "has": ["읽지 않은 CSS: tokens.css", "통과가 아니다"], "not": ["토큰에 없는 값 없음"]},
-    {"name": "tokens-no-file", "why": "토큰 파일을 못 읽으면 재지 않았다고 말한다", "run": ["check-tokens.mjs", "--tokens", "scripts/fixtures/no-such.css", "scripts/fixtures/tokens-off.html"], "exit": 2, "has": ["파일을 읽지 못해 재지 않았다"]}
+    {"name": "tokens-no-file", "why": "토큰 파일을 못 읽으면 재지 않았다고 말한다", "run": ["check-tokens.mjs", "--tokens", "scripts/fixtures/no-such.css", "scripts/fixtures/tokens-off.html"], "exit": 2, "has": ["파일을 읽지 못해 재지 않았다"]},
+    {"name": "links-images", "why": "눌러도 안 가는 링크, 파일 없는 그림, 자리를 안 잡은 그림, 꺼 둔 비밀번호 자동 채우기를 찾는다", "run": ["check-screen.mjs", "scripts/fixtures/links-images.html"], "exit": 0, "has": ["갈 곳 없는 링크: 3곳", "깨진 그림: 1개", "크기 없는 그림: 1개", "비밀번호 칸 자동 채우기 빠짐: 1칸"]},
+    {"name": "links-images-ok", "why": "있는 자리(한글 주소 포함)·#top·해시 주소, 자리를 잡은 그림, 숫자 PIN은 걸지 않는다", "run": ["check-screen.mjs", "scripts/fixtures/links-images-ok.html"], "exit": 0, "not": ["갈 곳 없는 링크", "깨진 그림", "크기 없는 그림", "비밀번호 칸"]}
   ]
 }

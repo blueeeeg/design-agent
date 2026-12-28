@@ -90,7 +90,7 @@ node <스킬>/scripts/recommend.mjs --sel platform=mobile,skill=occasional,devic
 
 사용자가 원하는 쪽으로 만든다. 말이 없으면 DESIGN.md부터 만든다.
 
-- **DESIGN.md**: `recommend.mjs`에 `--design-md --picks loading=skeleton,delete=undo`를 붙여 초안을 찍고(바탕 디자인 시스템이 있으면 `--system seed`처럼 더하고, 그 서비스에 `design-rules.json`이 있으면 `--rules 경로`를 더한다. `references/on-system.md`), 대화에서 정한 내용(서비스 설명, 사용자가 추천과 다르게 고른 이유)을 「원칙」에 채운다. 초안의 「움직임」「화면 글」은 DESIGN.md 규격의 Motion·Voice 섹션에 맞춘 것이다(2026-11-26). 말투를 정했으면 「화면 글」의 채울 곳에 적는다. 파일 위치는 사용자에게 묻거나, 만들 프로젝트 맨 위에 둔다. 초안에는 쓰는 흐름 기준이 다 들어 있지 않다. `references/build.md` 「쓰는 흐름도 지킨다」의 「꼭」 가운데 이 서비스에 있는 일(결제, 삭제, 입력, 로그인)에 걸리는 것을 「꼭 지킬 것」에 더한다. 예: 끝낸 결제를 뒤로 가기로 다시 열지 않기, 확인 창의 첫 초점, 붙여넣기 허용. 같은 문서의 색 계획과 `palette.mjs`는 화면을 만들 때만 쓴다. DESIGN.md만 만들 때 브랜드 색을 듣지 못했으면 임시 색도 넣지 않고 `brand`를 비워 채울 곳으로 둔다
+- **DESIGN.md**: `recommend.mjs`에 `--design-md --picks loading=skeleton,delete=undo`를 붙여 초안을 찍고(바탕 디자인 시스템이 있으면 `--system seed`처럼 더하고, 그 서비스에 `design-rules.json`이 있으면 `--rules 경로`를 더한다. `references/on-system.md`), 대화에서 정한 내용(서비스 설명, 사용자가 추천과 다르게 고른 이유)을 「원칙」에 채운다. 초안의 앞머리와 `## Motion`·`## Voice & Content Strategy`는 DESIGN.md 규격(0.5.0)이 정한 이름이라 바꾸지 않는다. 앞머리 `name`에 서비스 이름을, 말투를 정했으면 Voice의 채울 곳에 적는다. 파일 위치는 사용자에게 묻거나, 만들 프로젝트 맨 위에 둔다. 초안에는 쓰는 흐름 기준이 다 들어 있지 않다. `references/build.md` 「쓰는 흐름도 지킨다」의 「꼭」 가운데 이 서비스에 있는 일(결제, 삭제, 입력, 로그인)에 걸리는 것을 「꼭 지킬 것」에 더한다. 예: 끝낸 결제를 뒤로 가기로 다시 열지 않기, 확인 창의 첫 초점, 붙여넣기 허용. 같은 문서의 색 계획과 `palette.mjs`는 화면을 만들 때만 쓴다. DESIGN.md만 만들 때 브랜드 색을 듣지 못했으면 임시 색도 넣지 않고 `brand`를 비워 채울 곳으로 둔다
 - **화면**: `references/build.md`대로 만들고 `references/check.md`대로 확인한다. 확인하지 않은 화면을 다 됐다고 넘기지 않는다
 
 ## 예시와 출처

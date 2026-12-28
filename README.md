@@ -34,12 +34,12 @@ Claude Code 플러그인으로 깐다. 내 서비스 저장소에서 연 Claude 
   - `samples.json` — 예시 그림에 채우는 샘플 내용
   - `anti-defaults.json` — DESIGN.md 「쓰지 말 것」 목록
   - `systems.json` — 국내외 디자인 시스템 14곳과, 그 문서들이 패턴마다 하는 말(우리 말 요약과 원문 링크)·숫자 기준
-  - `ux.json` — 쓰는 흐름(UX) 규칙 67개, 아홉 묶음(수준·예외·눈으로·검사·근거·데모). 페이지 `/ux/`, `/llms.txt`, 스킬 문서 `ux-basics.md`가 여기서 나온다
+  - `ux.json` — 쓰는 흐름(UX) 규칙 71개, 아홉 묶음(수준·예외·눈으로·검사·근거·데모). 페이지 `/ux/`, `/llms.txt`, 스킬 문서 `ux-basics.md`가 여기서 나온다
   - `giting/` — giting.kr 메뉴판 데이터 원본 10묶음과 MIT 라이선스(`node tools/fetch-giting.mjs`로 다시 받는다). 컴포넌트 사전이 ui·app·landing 세 묶음을 쓴다
 - `src/` — 보여주는 페이지(Astro)
   - `pages/` — 첫 화면, 패턴별 페이지(`/elements/loading/` 등), 내 서비스에 맞추기 `/plan/`(조건을 고르면 패턴별 추천과 DESIGN.md), 컴포넌트 사전 `/components/`, 디자인 시스템 `/systems/`, UX 기준 `/ux/{묶음}/`(`ux/[group].astro`, 묶음마다 한 페이지·규칙마다 데모 한 쌍. `/ux/`는 첫 묶음을 연다. 화면은 `components/UxGroup.astro`), 에이전트용 규칙 요약 `/llms.txt`
   - `components/` — `Catalog.astro` 패턴 페이지 틀, `TopNav.astro` 위쪽 메뉴, `Prompt.astro` AI에게 시킬 문장 상자(컴포넌트 사전용), `UxGroup.astro` UX 기준 묶음 페이지
-  - `scripts/` — `core.js` 조건 합치기·추천 점수, `draw.js` 그림 도구, `renders.js` 방식별 예시 그림, `catalog.js` 패턴 페이지 동작, `plan.js` 내 서비스에 맞추기, `design-md-parts.js` DESIGN.md의 움직임·화면 글 줄(스킬 `recommend.mjs`도 같이 쓴다), `prompt.js` AI에게 시킬 문장 상자(두 줄 접기·복사, 패턴 페이지와 컴포넌트 사전이 같이 쓴다)
+  - `scripts/` — `core.js` 조건 합치기·추천 점수, `draw.js` 그림 도구, `renders.js` 방식별 예시 그림, `catalog.js` 패턴 페이지 동작, `plan.js` 내 서비스에 맞추기, `design-md-parts.js` DESIGN.md의 앞머리 값과 Motion·Voice 줄(스킬 `recommend.mjs`도 같이 쓴다), `prompt.js` AI에게 시킬 문장 상자(두 줄 접기·복사, 패턴 페이지와 컴포넌트 사전이 같이 쓴다)
   - `styles/catalog.css`
 - `research/` — 조사 정리. `README.md`는 살펴본 것 전체의 목록(언제, 어디에 정리했나, 가져온 것과 남은 것). `madia-uxui.md`는 현직 디자이너 실무 영상 131편 정리(우리 말로 요약, 자막 원문은 두지 않는다). `design-systems/`는 국내외 디자인 시스템 14곳의 사용 기준 정리. `ai-design-posts.md`는 AI로 화면을 만들고 고칠 때의 불만·해법을 국내외 공개 글 약 130개에서 모은 것(2026-11-03, 링크와 요약만)
 - `refs-private/` — 개인 참고용 외부 이미지(Lazyweb 앱 화면, 찐망고 국내 웹 섹션). 공개하지 않는다. 개발 서버에서만 `/refs/`로 열리고 빌드에는 들어가지 않는다

@@ -884,6 +884,8 @@ function visualAudit(doc, win, depth = 0) {
     colors: chroma.slice(0, 12).map(c => ({ hex: c.hex, n: c.total })),
   };
 
+  // 깨진 그림: 다 받았다고 하는데 크기가 0이다. jsdom은 그림을 받지 않아 브라우저에서만 본다
+  const brokenImgs = win.__jsdom ? [] : [...doc.querySelectorAll('img')].filter(e => visible(e) && (e.currentSrc || e.getAttribute('src')) && e.complete && e.naturalWidth === 0).map(e => (e.getAttribute('src') || '').slice(-60));
   const frames = [], skippedFrames = [];
   if (depth < 1) [...doc.querySelectorAll('iframe')].forEach(f => {
     let d = null;
@@ -972,7 +974,7 @@ function visualAudit(doc, win, depth = 0) {
     aiFonts,
     sig,
     frames,
-    skippedFrames,
+    skippedFrames, brokenImgs,
   };
 }
 
@@ -1060,6 +1062,7 @@ function visualJudge(r, cond) {
     say('색', '꼭', `글자 대비가 모자란 곳 ${r.lowContrast.length}군데(본문 4.5:1, 큰 글자 3:1 · WCAG 2.2 1.4.3). 낮은 곳: ${worst}. 글자를 진하게 하거나 바탕을 바꾼다`, 'hard');
   } else if (!(r.gradLow || []).length) say('색', '좋음', `잴 수 있는 글자 ${r.textCount - r.unknownBg}개 모두 대비 기준을 넘는다${r.gradCount ? `(그라데이션 위 ${r.gradCount}개는 가장 옅은 색 단계로 쟀다)` : ''}`);
   (r.frames || []).forEach(f => { if (f.lowContrast.length) say('색', '꼭', `iframe(${f.src}) 안 글자 대비가 모자란 곳 ${f.lowContrast.length}군데. 낮은 곳: ${f.lowContrast.slice(0, 2).map(t => `「${t.sample}」 ${t.ratio}:1`).join(', ')}`, 'hard'); });
+  if ((r.brokenImgs || []).length) say('여백·모양', '권장', `그림이 깨져 보인다 ${r.brokenImgs.length}개: ${r.brokenImgs.slice(0, 3).join(', ')}. 주소를 고치거나, 아직 없으면 자리와 「채울 곳」을 보인다`, 'missing');
   if ((r.skippedFrames || []).length) say('색', '확인', `안을 재지 못한 iframe ${r.skippedFrames.length}개(다른 출처나 sandbox). 그 주소를 직접 연다: ${r.skippedFrames.slice(0, 3).join(', ')}${r.skippedFrames.length > 3 ? ' …' : ''}`);
   if ((r.gradLow || []).length) say('색', '권장', `그라데이션${r.gradLow.some(t => t.grad.kind === '글자') ? ' 글자나 그라데이션' : ''} 위 글자 중 가장 옅은 색 단계에서 대비가 모자란 곳 ${r.gradLow.length}군데: ${r.gradLow.slice(0, 3).map(t => `「${t.sample}」 ${t.fg}/${t.bg} ${t.ratio}:1`).join(', ')}. 글자가 실제로 놓인 자리를 스크린샷으로 보고, 모자라면 그라데이션 폭을 줄이거나 글자를 단색으로(WCAG 2.2 1.4.3)`, 'hard');
   if (r.unknownBg) say('색', '확인', `그라데이션·그림 위 글자 ${r.unknownBg}개는 대비를 재지 못했다. 스크린샷으로 본다`);

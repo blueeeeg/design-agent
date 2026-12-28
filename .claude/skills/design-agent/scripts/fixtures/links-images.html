@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>갈 곳 없는 링크와 그림</title>
+<style>
+img { width: 100%; }
+.top { height: auto; }
+</style>
+</head>
+<body>
+<!-- 걸려야 하는 것: 빈 주소·#·없는 자리 링크, 파일 없는 그림, 크기 없는 그림, 비밀번호 칸 자동 채우기 -->
+<main>
+<h1>동네 도서관</h1>
+<p><a href="#">대출 내역</a> <a href="">예약 내역</a> <a href="#hours">이용 시간</a></p>
+<div class="top"><img src="no-such-cover.png" alt="이달의 책 표지"></div>
+<form><label for="id">아이디</label><input id="id" autocomplete="username"><label for="pw">비밀번호</label><input type="password" id="pw" autocomplete="off"><button type="submit">로그인</button></form>
+</main>
+</body>
+</html>

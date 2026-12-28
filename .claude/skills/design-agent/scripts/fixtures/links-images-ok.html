@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>갈 곳 있는 링크와 자리 있는 그림</title>
+<style>
+.cover { aspect-ratio: 3 / 4; }
+.cover img { width: 100%; height: 100%; }
+</style>
+</head>
+<body>
+<!-- 걸리면 안 되는 것: 있는 자리·#top·해시 주소, 자리를 잡은 그림, 값이 있는 비밀번호 칸, 숫자 PIN -->
+<main>
+<h1>동네 도서관</h1>
+<p><a href="#hours">이용 시간</a> <a href="#%EC%95%88%EB%82%B4">안내</a> <a href="#top">맨 위로</a> <a href="#/loans">대출 내역</a></p>
+<div class="cover"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="이달의 책 표지"></div>
+<img src="https://example.com/map.png" alt="오는 길 약도" width="320" height="200">
+<h2 id="hours">이용 시간</h2><p>평일 9시부터 21시까지입니다.</p>
+<h2 id="안내">안내</h2><p>회원증이 필요합니다.</p>
+<form><label for="id">이메일</label><input type="email" id="id" autocomplete="username"><label for="pw">비밀번호</label><input type="password" id="pw" autocomplete="current-password"><label for="pin">사물함 번호</label><input type="password" id="pin" inputmode="numeric" maxlength="4" autocomplete="off"><button type="submit">로그인</button></form>
+</main>
+</body>
+</html>

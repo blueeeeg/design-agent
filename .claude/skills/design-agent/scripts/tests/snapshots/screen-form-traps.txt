@@ -1,7 +1,7 @@
 $ check-screen.mjs scripts/fixtures/form-traps.html
 [exit 1]
 검사: .claude/skills/design-agent/scripts/fixtures/form-traps.html
-해당하는 실패: 속임 1 · 읽기·누르기 어려움 2 · 헷갈림 2 (이름 뜻과 고치는 순서: references/failures.md)
+해당하는 실패: 속임 1 · 읽기·누르기 어려움 3 · 헷갈림 2 (이름 뜻과 고치는 순서: references/failures.md)
 - [꼭 고칠 것 · 읽기·누르기 어려움] 확대 막기: viewport에 「width=device-width, initial-scale=1, maximum-scale=1.5」. 글자가 작아 보이는 사람이 손가락으로 200%까지 키울 수 없다. user-scalable=no를 지우고 maximum-scale은 빼거나 2 이상으로 둔다(WCAG 2.2 1.4.4)
     위치: <meta>
 - [꼭 고칠 것 · 속임] 미리 체크된 동의: 「(선택) 마케팅 정보 수신 동의」, 「이벤트·혜택 알림 받기」, 「제3자 정보 제공 동의(선택)」가 처음부터 체크돼 있다. 읽지 않고 넘긴 사람도 동의한 것이 된다. 선택 동의는 비워 두고 쓰는 사람이 직접 고르게 하고, [필수]·[선택]을 나눠 적는다 (전자상거래법 사전선택 금지, 2025-02-14 시행 · KRDS 동의 패턴)
@@ -12,3 +12,5 @@ $ check-screen.mjs scripts/fixtures/form-traps.html
     위치: <input>, <textarea>
 - [고치기 권함 · 헷갈림] 링크가 아닌 이동: 3곳(「약관 전문 보기」, 「도움말 보기」, 「이미 계정이 있어요」)이 onclick으로 다른 페이지로 간다. 링크가 아니라 새 탭으로 열기·주소 복사·가운데 클릭이 안 되고, 화면 읽기 프로그램은 버튼으로 읽어 이동인 줄 모른다. 다른 페이지로 가는 것은 <a href>로 만든다. 저장·결제처럼 일을 한 뒤 넘어가는 버튼은 그대로 둔다 (Vercel Web Interface Guidelines 「Links are links」)
     위치: <button>, <div.card>, <span>
+- [고치기 권함 · 읽기·누르기 어려움] 비밀번호 칸 자동 채우기 빠짐: 1칸에 autocomplete 값이 없거나 꺼 두었다. 로그인은 current-password, 가입·바꾸기는 new-password로 두고, 로그인 아이디 칸은 이메일이어도 username으로 둔다(web.dev 로그인·가입 폼 모범 사례, WCAG 2.2 1.3.5)
+    위치: <input#pw>

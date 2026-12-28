@@ -1919,6 +1919,35 @@ document.querySelector('#say button[type="submit"]').addEventListener('click', f
 });`,
 }));
 
+// ---------- 누른 뒤-10: 늦게 온 그림에 밀린 버튼 ----------
+// 나쁜 예는 그림이 버튼 하나만큼 밀어, 누르려던 자리에 다른 버튼이 온다. 꾸밈 그림이라 alt는 비운다
+pair('after-10', '누른 뒤-10 늦게 온 그림에 밀린 버튼', (bad, title) => page({
+  title,
+  style: `${CTL_CSS} .main { gap: 8px; } .strip { display: block; width: 100%; } ${bad ? '' : '.slot { height: 52px; border-radius: 6px; background: #eef2f4; overflow: hidden; } .slot .strip { height: 52px; object-fit: cover; } '}.stack { display: grid; gap: 8px; } .stack button { min-height: 44px; }`,
+  body: `
+${ctl('<button type="button" id="again">다시 불러오기</button><span id="when" role="status"></span>')}
+<div class="app" style="min-height:0">
+  ${bar('동네 공구 대여', '빌린 공구')}
+  <div class="main">
+    <p>전동 드릴 · 내일까지 돌려주세요</p>
+    ${bad ? '<img class="strip" id="pic" alt="">' : '<div class="slot"><img class="strip" id="pic" alt=""></div>'}
+    <div class="stack"><button type="button" data-say="돌려주기 신청">돌려주기 신청</button><button type="button" class="primary" data-say="하루 더 빌리기">하루 더 빌리기</button></div>
+    <p class="result" role="status" id="st"></p>
+  </div>
+</div>`,
+  script: `
+var pic = document.getElementById('pic'), when = document.getElementById('when'), t;
+var SRC = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="96" viewBox="0 0 640 96"><rect width="640" height="96" fill="#d9e7e4"/><path d="M40 60h120l24-24h60v24h60" fill="none" stroke="#0e6b6b" stroke-width="10"/></svg>');
+function load() {
+  clearTimeout(t); pic.removeAttribute('src'); document.getElementById('st').textContent = ''; when.textContent = '그림을 불러오는 중이에요.';
+  // ${bad ? '그림 자리가 없어 그림이 오면 아래가 모두 밀린다' : '그림 자리를 52px로 잡아 두어 그림이 와도 버튼은 그대로다'}
+  t = setTimeout(function () { pic.src = SRC; ${bad ? "pic.style.height = '52px'; pic.style.objectFit = 'cover'; " : ''}when.textContent = '그림이 왔어요.'; }, 2000);
+}
+document.getElementById('again').addEventListener('click', function () { ${bad ? "pic.style.height = ''; " : ''}load(); });
+document.querySelectorAll('[data-say]').forEach(function (b) { b.addEventListener('click', function () { document.getElementById('st').textContent = '‘' + b.dataset.say + '’를 눌렀어요.'; }); });
+load();`,
+}));
+
 // ---------- 입력-8: 인증번호 칸 ----------
 pair('input-8', '입력-8 인증번호 칸', (bad, title) => page({
   title,

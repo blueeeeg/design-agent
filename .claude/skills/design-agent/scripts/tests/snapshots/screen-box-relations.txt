@@ -1,6 +1,8 @@
 $ check-screen.mjs scripts/fixtures/box-relations.html
 [exit 0]
 검사: .claude/skills/design-agent/scripts/fixtures/box-relations.html
-해당하는 실패: 빠진 상태 1 (이름 뜻과 고치는 순서: references/failures.md)
+해당하는 실패: 헷갈림 1 · 빠진 상태 1 (이름 뜻과 고치는 순서: references/failures.md)
 - [확인 · 빠진 상태] 빈 화면 없음: 목록이 비었을 때 보일 문구·다음 행동이 페이지에 없다. 처음·검색 결과 없음·오류를 나눠 쓴다
     위치: <ul.rows>
+- [확인 · 헷갈림] 갈 곳 없는 링크: 1곳(「🏠 처음으로」 #)의 주소가 비었거나 페이지에 없는 자리를 가리킨다. 눌러서 정말 옮겨지는지 본다. 화면 안에서 일을 하는 것이면 button으로, 갈 화면이 아직 없으면 넘길 때 그렇다고 적는다
+    위치: <a>

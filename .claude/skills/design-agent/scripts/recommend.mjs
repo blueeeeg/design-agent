@@ -12,7 +12,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { paramsFor, PARAM } from './params.mjs';
 import { readBrowsers, browsersText, unsupported } from './css-support.mjs';
-import { motionTokens, motionSection, voiceSection } from './design-md-parts.js';
+import { headTokens, sizeTokens, motionTokens, motionSection, voiceSection } from './design-md-parts.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..'); // 스킬 폴더. data/는 저장소 맨 위 data/로 가는 링크이고 플러그인으로 깔면 내용이 복사된다
 const read = f => JSON.parse(readFileSync(join(ROOT, 'data', f), 'utf8'));
@@ -146,23 +146,26 @@ const floorOf = (p, finalTarget) => {
   return top;
 };
 const layoutLine = (key, p, chosen) => {
-  if (!onSystem) return `  ${key}: ${params[p]}px${srcNote(p)}`;
+  if (!onSystem) return `${key}: ${params[p]}px${srcNote(p)}`;
   const sv = RULES?.values?.[p];
   if (sv && typeof sv.v === 'number') {
     const floor = floorOf(p, p === 'rowHeight' ? chosen.targetMin : null);
     const from = [sv.token, sv.src].filter(Boolean).join(' · ');
-    if (floor && sv.v < floor.v) return { v: floor.v, line: `  ${key}: ${floor.v}px   # 규격: ${floor.src}. 시스템 값 ${sv.v}px(${from})는 이보다 작아 규격을 따른다` };
-    return { v: sv.v, line: `  ${key}: ${sv.v}px   # 시스템: ${from || '서비스 규칙 파일'}` };
+    if (floor && sv.v < floor.v) return { v: floor.v, line: `${key}: ${floor.v}px   # 규격: ${floor.src}. 시스템 값 ${sv.v}px(${from})는 이보다 작아 규격을 따른다` };
+    return { v: sv.v, line: `${key}: ${sv.v}px   # 시스템: ${from || '서비스 규칙 파일'}` };
   }
   const why = RULES ? '시스템에 없음' : '시스템 값 모름';
-  return { v: params[p], line: `  ${key}: ${params[p]}px   # 스킬 권장(${why})${paramSrc[p] ? ` · ${paramSrc[p]}` : ''}` };
+  return { v: params[p], line: `${key}: ${params[p]}px   # 스킬 권장(${why})${paramSrc[p] ? ` · ${paramSrc[p]}` : ''}` };
 };
 const layoutLines = (() => {
-  if (!onSystem) return [['target-min', 'targetMin'], ['font-base', 'fontBase'], ['row-height', 'rowHeight'], ['spacing', 'space']].map(([k, p]) => layoutLine(k, p));
   const chosen = {};
-  return [['target-min', 'targetMin'], ['font-base', 'fontBase'], ['row-height', 'rowHeight'], ['spacing', 'space']].map(([k, p]) => {
-    const r = layoutLine(k, p, chosen); chosen[p] = r.v; return r.line;
-  });
+  const note = onSystem ? '   # 값마다 출처: 규격 > 시스템 > 스킬 권장. 「스킬 권장」은 시스템에 같은 값이 있으면 그 값으로 바꾼다' : '';
+  return sizeTokens((p, key) => {
+    const r = layoutLine(key, p, chosen);
+    if (!onSystem) return r;
+    chosen[p] = r.v;
+    return r.line;
+  }, note);
 })();
 const decided = RULES?.decided || {};
 const decidedPattern = id => (picks[id] ? null : decided[`pattern.${id}`]);
@@ -219,10 +222,10 @@ const comp = list.map(p => {
 const UX = read('ux.json');
 console.log([
   '---',
+  ...headTokens(),
   'context:',
   ...VISIBLE.map(a => `  ${a.key}: ${sel[a.key]}   # ${picked[a.key].label}`),
   `  action: ${action}   # ${actionLabel}`,
-  onSystem ? 'layout:   # 값마다 출처: 규격 > 시스템 > 스킬 권장. 「스킬 권장」은 시스템에 같은 값이 있으면 그 값으로 바꾼다' : 'layout:',
   ...layoutLines,
   ...motionTokens(sel.skill, onSystem),
   brandLine,

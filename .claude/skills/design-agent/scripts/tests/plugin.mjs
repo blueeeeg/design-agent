@@ -40,7 +40,7 @@ export function checkPlugin(repo) {
     };
     const page = join(dir, 'examples', 'shop-list', 'index.html');
     run('recommend.mjs', [...SEL, '--patterns', 'loading'], 0, '불러오는 동안');
-    run('recommend.mjs', [...SEL, '--design-md', '--picks', 'loading=skeleton'], 0, '## 움직임');
+    run('recommend.mjs', [...SEL, '--design-md', '--picks', 'loading=skeleton'], 0, '## Motion');
     run('component.mjs', ['바텀시트'], 0, 'giting.kr/menu/ui-menu/bottom-sheet');
     run('params.mjs', SEL, 0, 'window.__designCond');
     run('params.mjs', SEL, 0, 'window.__designCond', join(tmp, 'link'));

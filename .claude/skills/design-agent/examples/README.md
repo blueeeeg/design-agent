@@ -7,7 +7,7 @@
 
 생각은 Stageshow의 gold example(https://benji.org/stageshow)에서 얻었다. 그쪽 화면이나 글은 가져오지 않았다(2026-11-04).
 
-네 화면 모두 파일 하나(`index.html`)이고 밖으로 나가는 요청이 없다. 웹 글꼴·CDN·외부 이미지 없이 한글이 들어간 시스템 서체를 쓰고, 상품 그림은 인라인 SVG로 그렸다. 가게·도서관·회사·상품·회원증 번호·매장·숫자는 모두 지어낸 것이다.
+네 화면 모두 파일 하나(`index.html`)이고 밖으로 나가는 요청이 없다. 웹 글꼴·CDN·외부 이미지 없이 한글이 들어간 시스템 서체를 쓰고, 상품 그림은 인라인 SVG로 그렸다. 가게·도서관·회사·상품·회원증 번호·매장·숫자는 모두 지어낸 것이다. 화면이 하나씩뿐이라 탭과 메뉴의 링크는 `href="#"`로 두었고, 검사에 「갈 곳 없는 링크」(확인)로 나온다. 내 화면에서는 실제 주소를 넣는다.
 
 ## 쓰는 법
 
@@ -26,7 +26,7 @@
 
 **조건**: platform=mobile, skill=occasional, device=personal, content=photo, action=none(찜은 light)
 
-**기본값**(`--design-md`): target-min 44px, font-base 16px, row-height 48px, spacing 16px
+**기본값**(`--design-md`): 본문 16px, 누를 곳(target-min) 44px, 행 높이(row-height) 48px, 여백(spacing.base) 16px
 
 **고른 방식**(`recommend.mjs --action none --patterns loading,empty,filter,nav,category,more,noImage`)
 - 불러오는 동안: 스켈레톤. 상품 칸과 같은 자리·크기로 그린다. 머리와 분류 칩은 바로 둔다
@@ -53,7 +53,7 @@
 
 **조건**: platform=desktop, skill=daily, device=personal, content=numbers. 작업의 무게는 둘로 갈린다. 숨기기·재고 수 고치기는 light, 영구 삭제는 irreversible
 
-**기본값**(`--design-md`): target-min 24px, font-base 14px, row-height 32px, spacing 12px
+**기본값**(`--design-md`): 본문 14px, 누를 곳(target-min) 24px, 행 높이(row-height) 32px, 여백(spacing.base) 12px
 
 **고른 방식**
 - `--action none --patterns filter,nav,search,more,statusMark,time,empty,loading`
@@ -86,7 +86,7 @@
 
 **조건**: platform=tablet, skill=first, device=shared, content=text, 예약은 action=once(두 번 되면 안 된다)
 
-**기본값**(`--design-md`): target-min 48px, font-base 18px, row-height 64px, spacing 24px
+**기본값**(`--design-md`): 본문 18px, 누를 곳(target-min) 48px, 행 높이(row-height) 64px, 여백(spacing.base) 24px
 
 **고른 방식**
 - `--action none --patterns nav,steps,single,validate,onboarding,statusMark`
@@ -120,7 +120,7 @@
 
 **조건**: platform=mobile, skill=occasional, device=personal, content=numbers, action=none(보기만)
 
-**기본값**(`--design-md`): target-min 44px, font-base 14px, row-height 44px, spacing 12px
+**기본값**(`--design-md`): 본문 14px, 누를 곳(target-min) 44px, 행 높이(row-height) 44px, 여백(spacing.base) 12px
 
 이미 있는 리포트 화면을 같은 요청으로 두 번 리뉴얼해 보고(2026-11-11), 두 결과에서 잘된 것만 모아 만들었다. 리뉴얼할 때 실행마다 갈리던 칸(고른 탭 표시, 첫 카드 구성, 글자 단계, 모서리, 단위 표기)을 이 예시 하나로 맞춘다. 숫자 리포트를 만들거나 리뉴얼하면 이 예시의 구조와 수준을 따른다. 서비스가 이미 정한 색·서체·구성이 있으면 그쪽이 먼저다.
 

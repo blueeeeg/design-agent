@@ -6,7 +6,7 @@
 //          --run-scripts              (화면을 자바스크립트로 그리면. 스크립트를 돌린 뒤의 화면을 본다. 페이지 스크립트를 실행하니 내가 만든 파일에만. 밖으로 보내는 요청은 막는다)
 //          --wait 2500                (--run-scripts에서 그릴 시간, ms)
 // 한계: <style> 안 CSS만 읽는다(<link> 파일은 안 읽는다). 레이아웃 계산이 없어 크기는 CSS에 적힌 값으로만 본다
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
@@ -76,7 +76,7 @@ const found = [];
 // 서비스가 일부러 정했을 수 있는 항목(visual-audit.js HOUSE_TOPICS와 같은 주제 이름)
 const TOPIC = { '사진 목록에 스피너': 'pattern.loading', '굵은 글자가 너무 많음': 'weight', '보라·파랑 그라데이션': 'palette', 'Inter 한 가지 서체': 'font', '이모지 제목 표시': 'decor', '과장 문구': 'copy', '「A가 아니라 B」 문장': 'copy', '대시(—) 남발': 'copy', '말투가 섞임': 'copy' };
 // 실패 이름(references/failures.md, visual-audit.js FAILS)
-const FAIL = { '지원 브라우저에서 안 되는 기능': 'mismatch', '지원 브라우저에서 빠지는 꾸밈': 'mismatch', '확대 막기': 'hard', '이름 없는 버튼': 'confusing', '기호만 있는 버튼': 'confusing', '처음 쓰는 사람에게 아이콘만 있는 버튼': 'confusing', '두 번 눌림 방지 없음': 'accident', '오류를 토스트로만 알림': 'accident', '위험 버튼에 첫 초점': 'accident', '사진 목록에 스피너': 'mismatch', '빈 화면 없음': 'missing', '같은 목록 안 항목 구조가 다름': 'uneven', '경계가 없는 띄운 층': 'confusing', '굵은 글자가 너무 많음': 'flat', '상태를 색만으로 표시': 'confusing', '보라·파랑 그라데이션': 'generic', 'Inter 한 가지 서체': 'generic', '이모지 제목 표시': 'generic', 'hover로만 보이는 것': 'confusing', '과장 문구': 'generic', '「A가 아니라 B」 문장': 'generic', '근거를 밝히지 않은 큰 숫자': 'generic', '대시(—) 남발': 'generic', '누를 곳이 작음': 'hard', '번호가 두 번 붙음': 'confusing', '브라우저 기본 확인창': 'confusing', '대화상자 버튼이 「확인·예」': 'confusing', '「정말 ~하시겠어요?」 제목': 'confusing', '입력이 맞을 때까지 제출 잠금': 'confusing', '저절로 움직이는데 멈춤 없음': 'hard', '끌기로만 하는 동작': 'hard', '키보드로 못 누르는 곳': 'hard', '꺼진 이유가 title에만 있음': 'confusing', '말투가 섞임': 'confusing', 'placeholder만 있는 입력': 'confusing', '미리 체크된 동의': 'deceive', '붙여넣기 막기': 'hard', '한글 조합 중 Enter로 보냄': 'accident', '인증번호 칸 설정 빠짐': 'hard', '소리 나는 자동 재생': 'hard', '처음부터 열린 창': 'interrupt', '링크가 아닌 이동': 'confusing' };
+const FAIL = { '갈 곳 없는 링크': 'confusing', '깨진 그림': 'missing', '크기 없는 그림': 'hard', '비밀번호 칸 자동 채우기 빠짐': 'hard', '지원 브라우저에서 안 되는 기능': 'mismatch', '지원 브라우저에서 빠지는 꾸밈': 'mismatch', '확대 막기': 'hard', '이름 없는 버튼': 'confusing', '기호만 있는 버튼': 'confusing', '처음 쓰는 사람에게 아이콘만 있는 버튼': 'confusing', '두 번 눌림 방지 없음': 'accident', '오류를 토스트로만 알림': 'accident', '위험 버튼에 첫 초점': 'accident', '사진 목록에 스피너': 'mismatch', '빈 화면 없음': 'missing', '같은 목록 안 항목 구조가 다름': 'uneven', '경계가 없는 띄운 층': 'confusing', '굵은 글자가 너무 많음': 'flat', '상태를 색만으로 표시': 'confusing', '보라·파랑 그라데이션': 'generic', 'Inter 한 가지 서체': 'generic', '이모지 제목 표시': 'generic', 'hover로만 보이는 것': 'confusing', '과장 문구': 'generic', '「A가 아니라 B」 문장': 'generic', '근거를 밝히지 않은 큰 숫자': 'generic', '대시(—) 남발': 'generic', '누를 곳이 작음': 'hard', '번호가 두 번 붙음': 'confusing', '브라우저 기본 확인창': 'confusing', '대화상자 버튼이 「확인·예」': 'confusing', '「정말 ~하시겠어요?」 제목': 'confusing', '입력이 맞을 때까지 제출 잠금': 'confusing', '저절로 움직이는데 멈춤 없음': 'hard', '끌기로만 하는 동작': 'hard', '키보드로 못 누르는 곳': 'hard', '꺼진 이유가 title에만 있음': 'confusing', '말투가 섞임': 'confusing', 'placeholder만 있는 입력': 'confusing', '미리 체크된 동의': 'deceive', '붙여넣기 막기': 'hard', '한글 조합 중 Enter로 보냄': 'accident', '인증번호 칸 설정 빠짐': 'hard', '소리 나는 자동 재생': 'hard', '처음부터 열린 창': 'interrupt', '링크가 아닌 이동': 'confusing' };
 const add = (level, rule, why, els = []) => found.push({ level, rule, why, at: els.slice(0, 3).map(where), fail: FAIL[rule], ...(TOPIC[rule] && { topic: TOPIC[rule] }) });
 
 if (badViewport) add('꼭', '확대 막기', zoomWhy, [doc.querySelector('meta[name="viewport"]')]);
@@ -330,6 +330,41 @@ if (openAtLoad.length) add('권장', '처음부터 열린 창', `${openAtLoad.le
 const NAV_JS = /\blocation(\.href)?\s*=(?!=)|\blocation\.(assign|replace)\s*\(|\bwindow\.open\s*\(|\bnavigate\s*\(|router\.push\s*\(/;
 const fakeLinks = [...doc.body.querySelectorAll('*')].filter(e => visible(e) && !e.matches('a[href], area[href]') && [...e.attributes].some(a => CLICK_ATTR.test(a.name) && NAV_JS.test(a.value)));
 if (fakeLinks.length) add('권장', '링크가 아닌 이동', `${fakeLinks.length}곳(${fakeLinks.slice(0, 3).map(e => `「${short(text(e) || e.getAttribute('aria-label') || e.tagName.toLowerCase())}」`).join(', ')})이 onclick으로 다른 페이지로 간다. 링크가 아니라 새 탭으로 열기·주소 복사·가운데 클릭이 안 되고, 화면 읽기 프로그램은 버튼으로 읽어 이동인 줄 모른다. 다른 페이지로 가는 것은 <a href>로 만든다. 저장·결제처럼 일을 한 뒤 넘어가는 버튼은 그대로 둔다 (Vercel Web Interface Guidelines 「Links are links」)`, fakeLinks);
+
+// 갈 곳 없는 링크: 눌러도 아무 데도 안 간다. 스크립트가 처리하는지는 알 수 없어 「확인」으로 둔다. #top과 해시 주소(#/path)는 뺀다
+const anchorOk = id => { try { id = decodeURIComponent(id); } catch { /* 깨진 % 표기는 그대로 견준다 */ } return !!doc.getElementById(id) || [...doc.getElementsByName(id)].length > 0; };
+const deadLinks = [...doc.querySelectorAll('a[href]')].filter(visible).filter(a => {
+  const h = a.getAttribute('href').trim();
+  if (h === '' || h === '#' || /^javascript:/i.test(h)) return true;
+  return /^#[^/!]/.test(h) && !/^#top$/i.test(h) && !anchorOk(h.slice(1));
+});
+if (deadLinks.length) add('확인', '갈 곳 없는 링크', `${deadLinks.length}곳(${deadLinks.slice(0, 3).map(e => `「${short(text(e) || e.getAttribute('aria-label') || 'a')}」 ${short(e.getAttribute('href')) || '빈 주소'}`).join(', ')})의 주소가 비었거나 페이지에 없는 자리를 가리킨다. 눌러서 정말 옮겨지는지 본다. 화면 안에서 일을 하는 것이면 button으로, 갈 화면이 아직 없으면 넘길 때 그렇다고 적는다`, deadLinks);
+// 깨진 그림: 같은 PC의 파일을 가리키는데 그 파일이 없다. 웹 주소·data:·틀 표시({{…}})는 여기서 못 본다(브라우저에서는 visual-audit.js가 본다)
+// 꾸밈(aria-hidden) 그림도 눈에는 보이고 자리를 차지하므로 함께 본다
+const drawn = e => !e.closest('[hidden], template');
+const localSrc = s => s && !/^([a-z][a-z\d+.-]*:|\/|#)/i.test(s) && !/[{}$<]/.test(s);
+const brokenImgs = [...doc.querySelectorAll('img[src]')].filter(drawn).filter(e => {
+  const s = e.getAttribute('src').trim(); if (s === '') return true; if (!localSrc(s)) return false;
+  let f = s.split(/[?#]/)[0]; try { f = decodeURIComponent(f); } catch { /* 그대로 찾는다 */ }
+  return !existsSync(join(dirname(file), f));
+});
+if (brokenImgs.length) add('권장', '깨진 그림', `${brokenImgs.length}개(${brokenImgs.slice(0, 3).map(e => short(e.getAttribute('src')) || '빈 주소').join(', ')})의 파일이 없다. 쓰는 사람에게는 깨진 표시가 보인다. 파일을 넣거나, 아직 없으면 자리와 「채울 곳」을 보인다`, brokenImgs);
+// 크기 없는 그림·영상: 늦게 오면 아래 것이 밀려 누르려던 것 대신 다른 것이 눌린다 — web.dev 「Optimize CLS」
+// 화면 높이만큼의 min-height(100vh)는 페이지 틀이지 그림 자리가 아니다
+// width·height 속성, 높이나 비율을 정한 CSS(자신이나 가까운 부모 둘), absolute·fixed면 자리가 있는 것으로 본다. 밖에서 부른 CSS는 못 읽으니 있으면 재지 않는다
+const cssRules = [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(m => ({ sel: m[1].trim(), body: m[2] })).filter(r => !/^@|^(from|to|[\d.]+%)/.test(r.sel));
+const HOLDS = /(?:^|[;\s])(?:height|min-height|block-size)\s*:(?!\s*(?:auto|0(?:px)?\s*(?:;|$)|initial|unset|100%|inherit|fit-content|min-content|max-content))[^;]+|(?:^|[;\s])aspect-ratio\s*:(?!\s*auto\s*(?:;|$))[^;]+|(?:^|[;\s])position\s*:\s*(?:absolute|fixed)/i;
+const PAGE_MIN = /min-height\s*:\s*(?:calc\([^;]*)?\d+[sld]?v[hb][^;]*/gi;
+const holds = e => !!e && e !== doc.body && (HOLDS.test((e.getAttribute('style') || '').replace(PAGE_MIN, '')) || cssRules.some(r => { try { return HOLDS.test(r.body.replace(PAGE_MIN, '')) && e.matches(r.sel); } catch { return false; } }));
+const unsized = doc.querySelector('link[rel~="stylesheet"]') || /@import/.test(css) ? [] : [...doc.querySelectorAll('img, video')].filter(drawn).filter(e => !(e.hasAttribute('width') && e.hasAttribute('height')) && !holds(e) && !holds(e.parentElement) && !holds(e.parentElement?.parentElement));
+if (unsized.length) add('확인', '크기 없는 그림', `${unsized.length}개의 자리를 미리 잡아 두지 않았다. 늦게 뜨면 아래 버튼이 밀려 다른 것을 누르게 된다. width·height를 적거나 CSS aspect-ratio로 자리를 잡는다(web.dev 「Optimize CLS」)`, unsized);
+// 비밀번호 칸: 저장해 둔 비밀번호를 채우거나 새 비밀번호를 만들어 주려면 로그인과 가입을 구분해 줘야 한다 — web.dev 로그인·가입 폼 모범 사례
+// 숫자 몇 자리짜리 PIN은 비밀번호 관리자가 채울 것이 아니라 뺀다
+const pwBad = [...doc.querySelectorAll('input[type="password"]')].filter(visible).filter(e => {
+  const pin = /numeric/i.test(e.getAttribute('inputmode') || '') && Number(e.getAttribute('maxlength')) > 0 && Number(e.getAttribute('maxlength')) <= 6;
+  return !pin && !/\b(current-password|new-password|one-time-code)\b/i.test(e.getAttribute('autocomplete') || '');
+});
+if (pwBad.length) add('권장', '비밀번호 칸 자동 채우기 빠짐', `${pwBad.length}칸에 autocomplete 값이 없거나 꺼 두었다. 로그인은 current-password, 가입·바꾸기는 new-password로 두고, 로그인 아이디 칸은 이메일이어도 username으로 둔다(web.dev 로그인·가입 폼 모범 사례, WCAG 2.2 1.3.5)`, pwBad);
 
 // 11. 누를 곳 크기(CSS에 적힌 값만)
 // 조건의 최소 누를 곳(params.mjs, recommend.mjs DESIGN.md와 같은 값). 플랫폼을 안 주면 모바일 기준 44px

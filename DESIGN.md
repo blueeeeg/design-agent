@@ -1,15 +1,19 @@
 ---
+version: alpha
+name: UI 패턴 카탈로그
 context:
   platform: desktop   # 데스크톱
   skill: occasional   # 가끔 쓴다
   device: personal   # 개인 기기
   content: text   # 글 중심
   action: none   # 없음(동작이 아닌 화면)
-layout:
+typography:
+  body:
+    fontSize: 16px
+spacing:
+  base: 20px
   target-min: 24px
-  font-base: 16px
   row-height: 48px
-  spacing: 20px
 brand: {}   # 색·서체·로고는 브랜드에서 채운다
 ---
 

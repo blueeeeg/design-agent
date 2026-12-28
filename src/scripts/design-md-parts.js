@@ -1,6 +1,16 @@
-// DESIGN.md의 「움직임」「화면 글」 줄. 사이트 /plan/(plan.js)과 스킬 recommend.mjs가 같이 쓴다. 가져오는 것이 없어 브라우저와 node 둘 다에서 돈다
+// DESIGN.md의 앞머리 값과 Motion·Voice 섹션 줄. 사이트 /plan/(plan.js)과 스킬 recommend.mjs가 같이 쓴다. 가져오는 것이 없어 브라우저와 node 둘 다에서 돈다
 // DESIGN.md 규격(google-labs-code/design.md)이 2026-11-17에 Motion·Voice 섹션을 더했다. 토큰 이름(state-change 등)은 규격을 따르고 값은 스킬 visual-basics.md 「움직임」
 // 매일 쓰면 자주 여는 메뉴·시트는 열 때 움직이지 않고 닫을 때만(jakub.kr better-motion, 2026-11-18)
+
+// 앞머리 첫 줄과 크기 값. 규격에 없는 이름(예전의 layout:)에 적은 값은 다른 도구로 내보낼 때 버려질 수 있어 typography·spacing에 둔다(규격 0.5.0, 2026-12-28 확인)
+export const SIZE_KEYS = { targetMin: 'target-min', fontBase: 'fontSize', rowHeight: 'row-height', space: 'base' };
+export const headTokens = () => ['version: alpha', 'name: "(채울 곳: 서비스 이름)"'];
+// line(값 이름, 앞머리 이름) → 「이름: 값   # 출처」
+export function sizeTokens(line, note = '') {
+  // 누를 곳을 먼저 정해야 행 높이가 그보다 작지 않은지 볼 수 있다
+  const [target, font, row, space] = ['targetMin', 'fontBase', 'rowHeight', 'space'].map(p => line(p, SIZE_KEYS[p]));
+  return [`typography:${note}`, '  body:', `    ${font}`, `spacing:${note}`, `  ${space}`, `  ${target}`, `  ${row}`];
+}
 
 export function motionTokens(skill, onSystem = false) {
   const daily = skill === 'daily';
@@ -14,7 +24,7 @@ export function motionTokens(skill, onSystem = false) {
 
 export function motionSection(skill) {
   return [
-    '## 움직임',
+    '## Motion',
     '- 자주 하는 동작(버튼, 탭 바꾸기, 행 hover)은 바로 바꾸거나 150ms 이하로 한다. `transition`에는 속성을 적는다(`all`을 쓰지 않는다)',
     skill === 'daily' ? '- 하루에 여러 번 여는 메뉴·시트는 열 때 움직이지 않고, 닫을 때만 짧게 움직인다' : '- 처음 한 번 보는 화면의 등장 움직임은 괜찮다. 섹션마다 떠오르게 하지 않는다',
     '- 움직임만으로 결과를 알리지 않는다. 색·아이콘·글자 표시를 같이 남긴다',
@@ -27,7 +37,7 @@ export function motionSection(skill) {
 export function voiceSection(uxRules, copy) {
   const r = id => uxRules.find(x => x.id === id);
   return [
-    '## 화면 글',
+    '## Voice & Content Strategy',
     `- 말투: ${copy || '(채울 곳: 사용자에게 하는 말을 합니다체·해요체 중 하나로 정한다)'}. ${r('글-2').rule}`,
     `- 버튼: ${r('글-1').rule}. ${r('글-1').detail.split('. ')[0]}`,
     `- 숫자·날짜: ${r('글-3').rule}`,

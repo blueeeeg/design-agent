@@ -1,17 +1,21 @@
 $ recommend.mjs --sel platform=mobile,skill=occasional,device=personal,content=photo --action once --design-md --system seed
 [exit 0]
 ---
+version: alpha
+name: "(채울 곳: 서비스 이름)"
 context:
   platform: mobile   # 모바일
   skill: occasional   # 가끔 쓴다
   device: personal   # 내 기기
   content: photo   # 사진 중심
   action: once   # 두 번 되면 안 되는 작업
-layout:   # 값마다 출처: 규격 > 시스템 > 스킬 권장. 「스킬 권장」은 시스템에 같은 값이 있으면 그 값으로 바꾼다
+typography:   # 값마다 출처: 규격 > 시스템 > 스킬 권장. 「스킬 권장」은 시스템에 같은 값이 있으면 그 값으로 바꾼다
+  body:
+    fontSize: 16px   # 스킬 권장(시스템 값 모름) · iOS Safari는 16px 미만 입력창을 확대
+spacing:   # 값마다 출처: 규격 > 시스템 > 스킬 권장. 「스킬 권장」은 시스템에 같은 값이 있으면 그 값으로 바꾼다
+  base: 16px   # 스킬 권장(시스템 값 모름) · IBM Carbon 여백 spacing-05 16px
   target-min: 44px   # 스킬 권장(시스템 값 모름) · Apple HIG 44pt · Material 48dp
-  font-base: 16px   # 스킬 권장(시스템 값 모름) · iOS Safari는 16px 미만 입력창을 확대
   row-height: 48px   # 스킬 권장(시스템 값 모름) · IBM Carbon 표 행 lg 48px
-  spacing: 16px   # 스킬 권장(시스템 값 모름) · IBM Carbon 여백 spacing-05 16px
 motion:   # 스킬 권장. 시스템에 움직임 토큰이 있으면 그 값
   state-change: { duration: 150ms, timingFunction: ease-out }   # 버튼·탭·행 hover. 바로 바꿔도 된다
   surface-enter: { duration: 300ms, timingFunction: ease-out }   # 메뉴·시트·창이 들어올 때
@@ -42,13 +46,13 @@ brand: {}   # 시스템 토큰 이름을 아래 「역할과 토큰」에 채운
 - 하단 탭은 3~5개
 - 하다 만 작업을 다음에 이어서 할 수 있게
 
-## 움직임
+## Motion
 - 자주 하는 동작(버튼, 탭 바꾸기, 행 hover)은 바로 바꾸거나 150ms 이하로 한다. `transition`에는 속성을 적는다(`all`을 쓰지 않는다)
 - 처음 한 번 보는 화면의 등장 움직임은 괜찮다. 섹션마다 떠오르게 하지 않는다
 - 움직임만으로 결과를 알리지 않는다. 색·아이콘·글자 표시를 같이 남긴다
 - 기기의 「움직임 줄이기」(`prefers-reduced-motion: reduce`)에서는 등장·반복 움직임을 끈다 (WCAG 2.2 · 2.3.3)
 
-## 화면 글
+## Voice & Content Strategy
 - 말투: (채울 곳: 사용자에게 하는 말을 합니다체·해요체 중 하나로 정한다). 한 화면 안에서 말투가 섞이지 않는다
 - 버튼: 버튼 이름은 하는 일을 말한다. 「확인」「예」「완료」 대신 「삭제」「종료」「보내기」
 - 숫자·날짜: 숫자·금액·날짜 형식을 한 화면에서 하나로 쓴다

@@ -31,7 +31,7 @@
 
 <!-- 붙여넣기를 막지 않는다(세기만 한다) -->
 <label for="pw">비밀번호</label>
-<input type="password" id="pw" onpaste="countPaste()">
+<input type="password" id="pw" autocomplete="current-password" onpaste="countPaste()">
 
 <h2>약관</h2>
 <label><input type="checkbox" checked> [필수] 이용약관 동의</label>
@@ -40,7 +40,7 @@
 <label><input type="checkbox" checked> 혜택 있는 모임만 보기</label>
 
 <!-- 소리를 끈 자동 재생, 멈춤 버튼이 있다 -->
-<video src="walk.mp4" autoplay muted loop playsinline width="320"></video>
+<video src="walk.mp4" autoplay muted loop playsinline width="320" height="180"></video>
 <button type="button">영상 멈춤</button>
 <audio src="guide.mp3" controls></audio>
 

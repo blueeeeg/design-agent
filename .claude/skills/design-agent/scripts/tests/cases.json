@@ -24,6 +24,7 @@
       { "match": "글자가 상자 끝에 8px 안쪽으로", "why": "글자 위치는 레이아웃으로 잰다" },
       { "match": "같은 카드 안 글 시작선", "why": "시작선은 레이아웃으로 잰다" },
       { "match": "한 줄짜리 행이 글자보다", "why": "행 높이는 레이아웃으로 잰다" },
+      { "match": "자리를 미리 잡지 않은 그림", "why": "jsdom에는 computedStyleMap이 없다" },
       { "match": "그림이 깨져 보인다", "why": "jsdom은 그림을 받지 않는다" },
       { "match": "색 네모 안 글자 한두 개로 만든 로고", "why": "네모 크기는 레이아웃으로 잰다" }
     ]
@@ -433,6 +434,8 @@
     {"name": "tokens-link-unread", "why": "<link>로 부른 CSS를 안 넣었으면 통과라고 하지 않는다", "run": ["check-tokens.mjs", "--tokens", "scripts/fixtures/tokens-nested.json", "scripts/fixtures/tokens-on.html"], "exit": 2, "has": ["읽지 않은 CSS: tokens.css", "통과가 아니다"], "not": ["토큰에 없는 값 없음"]},
     {"name": "tokens-no-file", "why": "토큰 파일을 못 읽으면 재지 않았다고 말한다", "run": ["check-tokens.mjs", "--tokens", "scripts/fixtures/no-such.css", "scripts/fixtures/tokens-off.html"], "exit": 2, "has": ["파일을 읽지 못해 재지 않았다"]},
     {"name": "links-images", "why": "눌러도 안 가는 링크, 파일 없는 그림, 자리를 안 잡은 그림, 꺼 둔 비밀번호 자동 채우기를 찾는다", "run": ["check-screen.mjs", "scripts/fixtures/links-images.html"], "exit": 0, "has": ["갈 곳 없는 링크: 3곳", "깨진 그림: 1개", "크기 없는 그림: 1개", "비밀번호 칸 자동 채우기 빠짐: 1칸"]},
-    {"name": "links-images-ok", "why": "있는 자리(한글 주소 포함)·#top·해시 주소, 자리를 잡은 그림, 숫자 PIN은 걸지 않는다", "run": ["check-screen.mjs", "scripts/fixtures/links-images-ok.html"], "exit": 0, "not": ["갈 곳 없는 링크", "깨진 그림", "크기 없는 그림", "비밀번호 칸"]}
+    {"name": "links-images-ok", "why": "있는 자리(한글 주소 포함)·#top·해시 주소, 자리를 잡은 그림, 숫자 PIN은 걸지 않는다", "run": ["check-screen.mjs", "scripts/fixtures/links-images-ok.html"], "exit": 0, "not": ["갈 곳 없는 링크", "깨진 그림", "크기 없는 그림", "비밀번호 칸"]},
+    {"name": "saved-page", "why": "웹에서 저장한 화면은 그림을 깨졌다고 하지 않고 못 봤다고 알린다", "run": ["check-screen.mjs", "scripts/fixtures/saved-page.html"], "exit": 0, "has": ["웹에서 저장한 화면으로 보인다"], "not": ["깨진 그림:"]},
+    {"name": "real-site-ok", "why": "실제 사이트 8곳에서 잘못 잡던 모양을 걸지 않는다", "run": ["check-screen.mjs", "scripts/fixtures/real-site-ok.html"], "exit": 0, "has": ["걸린 것 없음"]}
   ]
 }

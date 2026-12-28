@@ -1,0 +1,5 @@
+$ check-screen.mjs scripts/fixtures/saved-page.html
+[exit 0]
+검사: .claude/skills/design-agent/scripts/fixtures/saved-page.html
+웹에서 저장한 화면으로 보인다. 그림 1개는 파일이 옆에 없어 깨졌는지 보지 않았다. 그 주소를 브라우저에서 열고 visual-audit.js로 본다
+걸린 것 없음. 이 검사가 못 보는 것(실제 크기, 대비, 흐름)은 스크린샷으로 확인한다

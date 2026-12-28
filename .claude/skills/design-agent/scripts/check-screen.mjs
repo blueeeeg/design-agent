@@ -139,7 +139,7 @@ const bold = textEls.filter(e => { const w = getComputedStyle(e).fontWeight; ret
 if (textEls.length >= 10 && bold.length / textEls.length > 0.4) add('권장', '굵은 글자가 너무 많음', `글자 덩어리 ${textEls.length}개 중 ${bold.length}개가 굵다. 굵기와 크기로 위계가 서지 않는다`);
 
 // 9. 상태를 색만으로
-const marks = [...doc.querySelectorAll('[class*="status" i], [class*="badge" i], [class*="dot" i]')].filter(m => visible(m) && !text(m) && !m.getAttribute('aria-label'));
+const marks = [...doc.querySelectorAll('[class*="status" i], [class*="badge" i], [class*="dot" i]')].filter(m => visible(m) && !text(m) && !m.getAttribute('aria-label') && !m.querySelector('img, svg, picture') && !m.matches('img, svg, picture'));
 if (marks.length) add('꼭', '상태를 색만으로 표시', '색을 못 구분하는 사람은 모른다. 글자나 아이콘을 같이 쓴다 (WCAG 2.2 · 1.4.1)', marks);
 
 // 10. AI가 흔히 넣는 기본값
@@ -174,7 +174,9 @@ if (/(^|[^.\w])confirm\s*\(|window\.confirm\s*\(/.test(scripts)) add('권장', '
 const dialogs = [...doc.querySelectorAll('dialog, [role="dialog"], [role="alertdialog"], [class*="modal" i]')].filter(d => !d.parentElement?.closest('dialog, [role="dialog"], [role="alertdialog"], [class*="modal" i]'));
 const vagueDlg = dialogs.filter(d => { const bs = [...d.querySelectorAll('button, [role="button"], input[type="submit"], input[type="button"]')]; return bs.length >= 2 && bs.some(b => /^(확인|예|네|아니(오|요)|ok|yes|no)$/i.test(text(b) || b.value || '')); });
 if (vagueDlg.length) add('권장', '대화상자 버튼이 「확인·예」', '버튼만 읽어도 무슨 일이 일어나는지 알게 「삭제」「주문 취소」처럼 하는 일을 적는다. 닫는 쪽은 「취소」「그대로 두기」', vagueDlg);
-const sureDlg = dialogs.filter(d => /정말\s?[^?.!]{0,30}(하시겠|할까|인가|이에요|입니까|나요)|are you sure/i.test(text(d)));
+// 창 안의 자주 묻는 질문(「정말 무료인가요?」)은 확인 창 제목이 아니다
+const dlgAsk = d => { const c = d.cloneNode(true); c.querySelectorAll('details, dl').forEach(x => x.remove()); return text(c); };
+const sureDlg = dialogs.filter(d => /정말\s?[^?.!]{0,30}(하시겠|할까|인가|이에요|입니까|나요)|are you sure/i.test(dlgAsk(d)));
 if (sureDlg.length) add('확인', '「정말 ~하시겠어요?」 제목', '무엇을 하는지(무엇을 지우는지) 제목에 적는다. 예: 「‘3분기 보고서’를 지울까요?」. 되돌릴 수 없으면 그 사실을 한 줄로', sureDlg);
 // 지우기 확인창이 위험 버튼에 첫 초점을 두고 열린다. showModal()은 autofocus가 없으면 안의 첫 초점 자리로 간다
 // 그래서 위험 버튼이 앞에 있으면 열리자마자 Enter·Space 한 번에 지워진다(2026-11-11 직접 만든 내부 도구 화면 비교)
@@ -228,7 +230,9 @@ if (clickOnly.length) add('꼭', '키보드로 못 누르는 곳', `${clickOnly.
 const DISABLED = 'button[disabled], input[disabled], select[disabled], textarea[disabled], [aria-disabled="true"]';
 const describedShown = e => (e.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean).some(id => { const t = doc.getElementById(id); return t && visible(t) && text(t) && !/sr-only|visually-hidden|screen-reader/i.test(t.getAttribute('class') || ''); });
 const tipOf = e => (e.getAttribute('title') || '').trim() || (e.parentElement?.matches('span, div') ? (e.parentElement.getAttribute('title') || '').trim() : '');
-const titleOnly = [...doc.querySelectorAll(DISABLED)].filter(e => visible(e) && tipOf(e) && !describedShown(e));
+// title이 버튼 이름과 같으면(「‹」의 「이전 페이지」) 꺼진 이유가 아니라 이름이다
+const tipIsName = e => [text(e), e.getAttribute('aria-label'), e.value].some(n => (n || '').trim() === tipOf(e));
+const titleOnly = [...doc.querySelectorAll(DISABLED)].filter(e => visible(e) && tipOf(e) && !tipIsName(e) && !describedShown(e));
 if (titleOnly.length) add('권장', '꺼진 이유가 title에만 있음', `꺼진 ${titleOnly.slice(0, 3).map(e => `「${short(text(e) || e.value || e.getAttribute('aria-label') || e.tagName.toLowerCase())}」`).join(', ')}의 이유가 마우스를 올려야 보이는 설명(title 「${short(tipOf(titleOnly[0]), 24)}」)에만 있다. 키보드·터치로는 볼 수 없다. 이유를 버튼 옆 글로 두고 aria-describedby로 잇는다`, titleOnly);
 // 글-2: 한 화면에 해요체·합니다체·한다체가 섞임. 끝맺음이 있는 문장만 센다(라벨·제목은 끝맺음이 없어 세지 않는다)
 // 한다체는 마침표로 끝나는 동사 끝(받침 ㄴ·ㅆ + 다: 한다·보낸다·했다·있다, 는다, 없다)만 센다. 「좋다.」「책이다.」 같은 형용사·이다는 세지 않는다
@@ -333,8 +337,11 @@ if (fakeLinks.length) add('권장', '링크가 아닌 이동', `${fakeLinks.leng
 
 // 갈 곳 없는 링크: 눌러도 아무 데도 안 간다. 스크립트가 처리하는지는 알 수 없어 「확인」으로 둔다. #top과 해시 주소(#/path)는 뺀다
 const anchorOk = id => { try { id = decodeURIComponent(id); } catch { /* 깨진 % 표기는 그대로 견준다 */ } return !!doc.getElementById(id) || [...doc.getElementsByName(id)].length > 0; };
+// 「맨 위로」의 #은 브라우저가 맨 위로 옮기니 제대로 된 링크다
+const toTop = a => /맨\s?위|위로|^\s*[↑⬆▲]\s*$|\btop\b/i.test(`${text(a)} ${a.getAttribute('aria-label') || ''}`);
 const deadLinks = [...doc.querySelectorAll('a[href]')].filter(visible).filter(a => {
   const h = a.getAttribute('href').trim();
+  if (h === '#' && toTop(a)) return false;
   if (h === '' || h === '#' || /^javascript:/i.test(h)) return true;
   return /^#[^/!]/.test(h) && !/^#top$/i.test(h) && !anchorOk(h.slice(1));
 });
@@ -343,11 +350,15 @@ if (deadLinks.length) add('확인', '갈 곳 없는 링크', `${deadLinks.length
 // 꾸밈(aria-hidden) 그림도 눈에는 보이고 자리를 차지하므로 함께 본다
 const drawn = e => !e.closest('[hidden], template');
 const localSrc = s => s && !/^([a-z][a-z\d+.-]*:|\/|#)/i.test(s) && !/[{}$<]/.test(s);
-const brokenImgs = [...doc.querySelectorAll('img[src]')].filter(drawn).filter(e => {
+const missingImgs = [...doc.querySelectorAll('img[src]')].filter(drawn).filter(e => {
   const s = e.getAttribute('src').trim(); if (s === '') return true; if (!localSrc(s)) return false;
   let f = s.split(/[?#]/)[0]; try { f = decodeURIComponent(f); } catch { /* 그대로 찾는다 */ }
   return !existsSync(join(dirname(file), f));
 });
+// 웹에서 저장한 화면은 그림 파일이 옆에 없는 것이 당연하다. 원래 주소가 적혀 있고 옆에 있는 그림이 하나도 없으면 깨졌다고 하지 않고, 못 봤다고 알린다
+const localImgs = [...doc.querySelectorAll('img[src]')].filter(e => drawn(e) && localSrc(e.getAttribute('src').trim()));
+const fromWeb = !!doc.querySelector('base[href^="http"], link[rel~="canonical"][href^="http"], meta[property="og:url"][content^="http"]') && localImgs.length > 0 && localImgs.every(e => missingImgs.includes(e));
+const brokenImgs = fromWeb ? missingImgs.filter(e => !localImgs.includes(e)) : missingImgs;
 if (brokenImgs.length) add('권장', '깨진 그림', `${brokenImgs.length}개(${brokenImgs.slice(0, 3).map(e => short(e.getAttribute('src')) || '빈 주소').join(', ')})의 파일이 없다. 쓰는 사람에게는 깨진 표시가 보인다. 파일을 넣거나, 아직 없으면 자리와 「채울 곳」을 보인다`, brokenImgs);
 // 크기 없는 그림·영상: 늦게 오면 아래 것이 밀려 누르려던 것 대신 다른 것이 눌린다 — web.dev 「Optimize CLS」
 // 화면 높이만큼의 min-height(100vh)는 페이지 틀이지 그림 자리가 아니다
@@ -372,7 +383,9 @@ const minTouch = sel.platform ? paramsFor(sel).params.targetMin : 44;
 // 같은 선택자를 나중에 덮어쓰면 마지막 값을, height와 min-height가 같이 있으면 큰 값을 본다. 미디어 쿼리 안의 값은 따로 가리지 않는다
 const touchH = new Map();
 for (const [, sel, body] of css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]*(?:button|btn|\.icon)[^{}]*)\{([^{}]*)\}/gi)) {
-  const key = sel.trim().replace(/\s+/g, ' ');
+  // 버튼 안의 아이콘(.btn svg)과 가상 요소는 누를 곳이 아니다
+  const key = sel.trim().replace(/\s+/g, ' ').split(',').map(s => s.trim()).filter(s => !/(?:^|[\s>+~])(?:svg|img|i|path|picture)(?:[.#:[][^\s>+~]*)?$|::?(?:before|after)$/i.test(s)).join(', ');
+  if (!key) continue;
   for (const [, min, v] of body.matchAll(/(?:^|[;\s])(min-)?height\s*:\s*(\d+)px/gi)) touchH.set(key, { ...touchH.get(key), [min ? 'min' : 'h']: Number(v) });
 }
 const small = [...touchH].map(([key, { h = 0, min = 0 }]) => ['', key, Math.max(h, min)]).filter(m => m[2] < minTouch);
@@ -397,6 +410,7 @@ vm.runInNewContext(`${readFileSync(join(dirname(fileURLToPath(import.meta.url)),
 const house = ctx.visualHouse(found, rules);
 const line = f => `${f.rule}: ${f.why}${f.at.length ? `\n    위치: ${f.at.join(', ')}` : ''}`;
 console.log(`검사: ${file}${Object.keys(sel).length ? ` · ${Object.entries(sel).map(([k, v]) => `${k}=${v}`).join(', ')}` : ''}${action !== 'none' ? ` · action=${action}` : ''}${rules ? ' · 서비스 규칙 있음' : ''}`);
+if (fromWeb) console.log(`웹에서 저장한 화면으로 보인다. 그림 ${localImgs.length}개는 파일이 옆에 없어 깨졌는지 보지 않았다. 그 주소를 브라우저에서 열고 visual-audit.js로 본다`);
 if (drawnByJs) console.log('화면을 자바스크립트로 그리는 파일로 보인다. 지금은 뼈대만 봤다. --run-scripts를 붙여 다시 돌린다(내가 만든 파일만)');
 if (notDrawn) console.log(`스크립트를 돌렸지만 ${thin ? '그려진 것이 거의 없다' : '오류가 났다'}. 검사 결과를 통과로 보지 않는다. 브라우저에서 띄워 본다${scriptErrors.length ? `\n  스크립트 오류: ${scriptErrors.slice(0, 3).join(' / ')}` : ''}`);
 if (ctx.failSummary(house.main)) console.log(`${ctx.failSummary(house.main)} (이름 뜻과 고치는 순서: references/failures.md)`);

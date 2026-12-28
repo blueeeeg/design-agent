@@ -886,6 +886,20 @@ function visualAudit(doc, win, depth = 0) {
 
   // 깨진 그림: 다 받았다고 하는데 크기가 0이다. jsdom은 그림을 받지 않아 브라우저에서만 본다
   const brokenImgs = win.__jsdom ? [] : [...doc.querySelectorAll('img')].filter(e => visible(e) && (e.currentSrc || e.getAttribute('src')) && e.complete && e.naturalWidth === 0).map(e => (e.getAttribute('src') || '').slice(-60));
+  // 자리 없는 그림: 밖에서 부른 CSS까지 적용된 값을 읽는다. computedStyleMap은 정하지 않은 높이를 auto로 알려 준다(없는 브라우저와 jsdom에서는 재지 않는다)
+  // 48px보다 작은 아이콘은 밀려도 표가 거의 안 나 뺀다
+  const fixedBox = (e, own) => {
+    if (/absolute|fixed/.test(win.getComputedStyle(e).position)) return true;
+    const m = e.computedStyleMap(), h = String(m.get('height')), r = String(m.get('aspect-ratio'));
+    if (/\d\s*\/\s*\d/.test(r) && !/^auto$/.test(r)) return true;
+    return /^[\d.]+(px|em|rem|vh|svh|dvh|vw)$/.test(h) || (!own && /^[1-9][\d.]*px$/.test(String(m.get('min-height'))) && parseFloat(String(m.get('min-height'))) < win.innerHeight * 0.9);
+  };
+  const unsizedImgs = win.__jsdom || !doc.body.computedStyleMap ? [] : [...doc.querySelectorAll('img, video')].filter(e => {
+    if (!visible(e) || e.getBoundingClientRect().height < 48 || (e.hasAttribute('width') && e.hasAttribute('height'))) return false;
+    if (fixedBox(e, true)) return false;
+    for (let p = e.parentElement, n = 0; p && p !== doc.body && n < 2; p = p.parentElement, n++) if (fixedBox(p, false)) return false;
+    return true;
+  }).map(e => (e.getAttribute('src') || e.tagName.toLowerCase()).slice(-40));
   const frames = [], skippedFrames = [];
   if (depth < 1) [...doc.querySelectorAll('iframe')].forEach(f => {
     let d = null;
@@ -974,7 +988,7 @@ function visualAudit(doc, win, depth = 0) {
     aiFonts,
     sig,
     frames,
-    skippedFrames, brokenImgs,
+    skippedFrames, brokenImgs, unsizedImgs,
   };
 }
 
@@ -1062,6 +1076,7 @@ function visualJudge(r, cond) {
     say('색', '꼭', `글자 대비가 모자란 곳 ${r.lowContrast.length}군데(본문 4.5:1, 큰 글자 3:1 · WCAG 2.2 1.4.3). 낮은 곳: ${worst}. 글자를 진하게 하거나 바탕을 바꾼다`, 'hard');
   } else if (!(r.gradLow || []).length) say('색', '좋음', `잴 수 있는 글자 ${r.textCount - r.unknownBg}개 모두 대비 기준을 넘는다${r.gradCount ? `(그라데이션 위 ${r.gradCount}개는 가장 옅은 색 단계로 쟀다)` : ''}`);
   (r.frames || []).forEach(f => { if (f.lowContrast.length) say('색', '꼭', `iframe(${f.src}) 안 글자 대비가 모자란 곳 ${f.lowContrast.length}군데. 낮은 곳: ${f.lowContrast.slice(0, 2).map(t => `「${t.sample}」 ${t.ratio}:1`).join(', ')}`, 'hard'); });
+  if ((r.unsizedImgs || []).length) say('여백·모양', '확인', `자리를 미리 잡지 않은 그림 ${r.unsizedImgs.length}개: ${r.unsizedImgs.slice(0, 3).join(', ')}. 늦게 뜨면 아래 버튼이 밀린다. width·height나 aspect-ratio를 적는다(web.dev 「Optimize CLS」)`, 'hard');
   if ((r.brokenImgs || []).length) say('여백·모양', '권장', `그림이 깨져 보인다 ${r.brokenImgs.length}개: ${r.brokenImgs.slice(0, 3).join(', ')}. 주소를 고치거나, 아직 없으면 자리와 「채울 곳」을 보인다`, 'missing');
   if ((r.skippedFrames || []).length) say('색', '확인', `안을 재지 못한 iframe ${r.skippedFrames.length}개(다른 출처나 sandbox). 그 주소를 직접 연다: ${r.skippedFrames.slice(0, 3).join(', ')}${r.skippedFrames.length > 3 ? ' …' : ''}`);
   if ((r.gradLow || []).length) say('색', '권장', `그라데이션${r.gradLow.some(t => t.grad.kind === '글자') ? ' 글자나 그라데이션' : ''} 위 글자 중 가장 옅은 색 단계에서 대비가 모자란 곳 ${r.gradLow.length}군데: ${r.gradLow.slice(0, 3).map(t => `「${t.sample}」 ${t.fg}/${t.bg} ${t.ratio}:1`).join(', ')}. 글자가 실제로 놓인 자리를 스크린샷으로 보고, 모자라면 그라데이션 폭을 줄이거나 글자를 단색으로(WCAG 2.2 1.4.3)`, 'hard');

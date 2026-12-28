@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>올리거나 초점이 갔을 때 흐려지는 글자</title>
+<style>
+body { margin: 24px; font: 16px/1.6 sans-serif; color: #1d2529; background: #fff; }
+button, .btn { font: inherit; min-height: 48px; padding: 8px 16px; border: 1px solid #7f8d97; border-radius: 8px; background: #fff; color: #1d2529; }
+.main, .soft, .late { background: #0b6b57; color: #fff; }
+.main:hover { background: #8fd3c4; }
+.soft:hover { opacity: .5; }
+.row:hover .sub { color: #b9c4cc; }
+.link:focus-visible { color: #9fb0ba; }
+</style>
+</head>
+<body>
+<!-- 걸려야 하는 것 넷: 바탕만 밝아짐, 버튼 전체가 옅어짐, 줄에 올리면 안의 글이 옅어짐, 초점이 가면 옅어짐 -->
+<main>
+<h1>모임 일정</h1>
+<button type="button" class="main">참석하기</button>
+<button type="button" class="soft">일정 저장</button>
+<div class="row"><p class="sub">매주 화요일 저녁</p></div>
+<p><a class="link" href="/rules">모임 규칙 보기</a></p>
+</main>
+</body>
+</html>

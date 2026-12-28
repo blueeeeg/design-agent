@@ -6,7 +6,7 @@ function visualAudit(doc, win, depth = 0) {
   const raw = el => win.getComputedStyle(el);
   // jsdom은 「color: inherit」·「font: inherit」를 풀지 못하고 기본값(링크 파랑, 버튼 13.33px)을 준다. jsdom에서만 부모 값으로 바로잡는다
   const UA = { color: ['rgb(0, 0, 238)', 'rgb(85, 26, 139)', 'buttontext', 'fieldtext', 'rgb(0, 0, 0)'], fontSize: ['13.3333px', '13.333333px', '13.33px'] };
-  const fixed = new WeakMap();
+  let fixed = new WeakMap();
   const cs = el => {
     if (!win.__jsdom) return raw(el);
     if (fixed.has(el)) return fixed.get(el);
@@ -474,6 +474,74 @@ function visualAudit(doc, win, depth = 0) {
   const hoverAll = kitCards.length >= 4 && hoverCards.length >= kitCards.length * 0.8 ? { n: hoverCards.length, clickable: hoverCards.filter(el => el.matches('a[href], button, [role="button"], [onclick]') || el.querySelector('a[href], button')).length } : null;
   const motionUsed = entering.length > 0 || rules.some(r => /animation(-name)?\s*:\s*(?!none)[\w-]/.test(r.css) && !/spin|pulse|shimmer|skeleton/i.test(r.css + r.sel));
   const noReducedMotion = motionUsed && !reducedMotion && !unreadableCss;
+
+  // ---- 마우스를 올리거나 키보드 초점이 간 때의 글자 대비(WCAG 2.2 1.4.3 해설: 올렸을 때·초점이 있을 때 보이는 글자도 기준을 지킨다, 2026-12-28) ----
+  // CSS 우선순위를 흉내 내지 않는다. 규칙의 :hover·:focus를 같은 명시도의 속성으로 잠깐 바꾸고, 그 속성을 단 뒤 계산된 색을 읽고 되돌린다
+  const stateLow = [];
+  const over = (a, b) => { const o = a.a + b.a * (1 - a.a); if (!o) return { r: 0, g: 0, b: 0, a: 0 }; const m = k => (a[k] * a.a + b[k] * b.a * (1 - a.a)) / o; return { r: m('r'), g: m('g'), b: m('b'), a: o }; };
+  // 글자색과 바탕을 같이 겹쳐 올라간다. 버튼 전체가 옅어지면(opacity) 글자와 바탕이 함께 옅어진다. 그림·그라데이션 바탕이면 모른다(null)
+  const pairOf = el => {
+    let f = parse(cs(el).color), b = { r: 0, g: 0, b: 0, a: 0 };
+    const own = raw(el);
+    if (!f || (own.webkitTextFillColor && own.webkitTextFillColor !== own.color)) return null;
+    for (let e = el; e && e.nodeType === 1; e = e.parentElement) {
+      const s = cs(e);
+      if (b.a < 0.999 && s.backgroundImage && s.backgroundImage !== 'none') return null;
+      const c = parse(s.backgroundColor);
+      if (c && c.a > 0) { f = over(f, c); b = over(b, c); }
+      const o = parseFloat(s.opacity);
+      if (o < 1) { f = { ...f, a: f.a * o }; b = { ...b, a: b.a * o }; }
+    }
+    const paper = { r: 255, g: 255, b: 255, a: 1 };
+    f = over(f, paper); b = over(b, paper);
+    return { fg: hex(f), bg: hex(b), ratio: contrast(f, b) };
+  };
+  // 색을 칠한 층을 ::before나 빈 칸으로 깔아 두는 버튼은 글자 뒤 색을 이 방법으로 알 수 없다
+  const painted = s => { const c = parse(s.backgroundColor); return (c && c.a > 0) || (s.backgroundImage && s.backgroundImage !== 'none'); };
+  const layered = (el, top) => {
+    if ([...top.querySelectorAll('*')].some(x => !x.contains(el) && !(x.textContent || '').trim() && /absolute|fixed/.test(raw(x).position || '') && painted(cs(x)))) return true;
+    if (win.__jsdom) return false;
+    for (let e = el; e; e = e === top ? null : e.parentElement) if (['::before', '::after'].some(p => { const s = win.getComputedStyle(e, p); return s.content && s.content !== 'none' && /absolute|fixed/.test(s.position) && painted(s); })) return true;
+    return false;
+  };
+  const STATES = [
+    { name: '올렸을 때', re: /(?<!\\):hover(?![-\w])/g, attr: 'data-visual-hover', chain: true },
+    { name: '초점이 갔을 때', re: /(?<!\\):focus(-visible)?(?![-\w])/g, attr: 'data-visual-focus', of: 'a[href], button, summary, [tabindex], [role="button"]' },
+  ];
+  const has = (re, s) => s.search(re) >= 0;
+  STATES.forEach(st => {
+    const bases = [...new Set(rules.filter(r => has(st.re, r.sel) && /color|background|opacity/.test(r.css)).flatMap(r => splitSel(r.sel)).filter(x => has(st.re, x)).map(x => { const all = [...x.matchAll(st.re)], last = all[all.length - 1]; return x.slice(0, last.index + last[0].length).replace(st.re, '').trim(); }).map(x => (!x || /[>+~]$/.test(x) ? `${x} *`.trim() : x)))].slice(0, 400);
+    if (!bases.length) return;
+    const hosts = new Set();
+    bases.forEach(b => { try { doc.querySelectorAll(b).forEach(e => { if (hosts.size < 400 && (!st.of || e.matches(st.of)) && !e.closest('[disabled], [aria-disabled="true"]') && (!st.chain || raw(e).pointerEvents !== 'none')) hosts.add(e); }); } catch (e) { /* 못 읽는 선택자는 넘긴다 */ } });
+    const jobs = [...hosts].map(h => ({ h, ts: texts.filter(t => !t.disabled && !t.pict && !t.logo && !t.grad && h.contains(t.el)).slice(0, 30) })).filter(j => j.ts.length);
+    if (!jobs.length) return;
+    const swapped = [], marked = [];
+    let still = null;
+    const swap = list => { for (const r of list) { if (r.selectorText && has(st.re, r.selectorText)) { const was = r.selectorText; r.selectorText = was.replace(st.re, `[${st.attr}]`); swapped.push([r, was]); } if (r.cssRules) swap(r.cssRules); } };
+    try {
+      if (!win.__jsdom) { still = doc.createElement('style'); still.textContent = '*, *::before, *::after { transition: none !important; }'; doc.head.append(still); }
+      const rest = new Map();
+      fixed = new WeakMap();
+      jobs.forEach(j => j.ts.forEach(t => rest.has(t.el) || rest.set(t.el, pairOf(t.el))));
+      for (const sh of [...(doc.styleSheets || [])]) { try { swap(sh.cssRules || []); } catch (e) { /* 다른 곳의 CSS는 못 읽는다 */ } }
+      jobs.forEach(({ h, ts }) => {
+        for (let e = h; e && e.nodeType === 1; e = st.chain ? e.parentElement : null) { e.setAttribute(st.attr, ''); marked.push(e); }
+        fixed = new WeakMap();
+        ts.forEach(t => {
+          const a = rest.get(t.el), b = pairOf(t.el);
+          if (!a || !b || a.ratio < t.need || b.ratio >= t.need || (a.fg === b.fg && a.bg === b.bg) || stateLow.some(x => x.el === t.el && x.state === st.name) || layered(t.el, h)) return;
+          stateLow.push({ el: t.el, state: st.name, sample: t.sample, fg: b.fg, bg: b.bg, ratio: Math.round(b.ratio * 100) / 100, was: Math.round(a.ratio * 100) / 100 });
+        });
+        marked.splice(0).forEach(e => e.removeAttribute(st.attr));
+      });
+    } finally {
+      marked.forEach(e => e.removeAttribute(st.attr));
+      swapped.forEach(([r, was]) => { r.selectorText = was; });
+      if (still) { doc.body.offsetWidth; still.remove(); }
+      fixed = new WeakMap();
+    }
+  });
 
   // ---- 제목 위 여백이 아래 여백보다 커야 제목이 아래 내용에 붙어 보인다(Impeccable(Apache 2.0)의 바닥 기준에서 생각을 얻었다, 2026-11-06) ----
   // 브라우저는 실제 간격을, jsdom은 margin을 견준다(위아래로 쌓이면 겹치는 margin은 큰 쪽, grid 안이면 더한다)
@@ -989,6 +1057,7 @@ function visualAudit(doc, win, depth = 0) {
     sig,
     frames,
     skippedFrames, brokenImgs, unsizedImgs,
+    stateLow: stateLow.map(({ el, ...t }) => t), unreadableCss,
   };
 }
 
@@ -1075,6 +1144,13 @@ function visualJudge(r, cond) {
     const worst = r.lowContrast.slice().sort((a, b) => a.ratio - b.ratio).slice(0, 3).map(t => `「${t.sample}」 ${t.fg}/${t.bg} ${t.ratio}:1`).join(', ');
     say('색', '꼭', `글자 대비가 모자란 곳 ${r.lowContrast.length}군데(본문 4.5:1, 큰 글자 3:1 · WCAG 2.2 1.4.3). 낮은 곳: ${worst}. 글자를 진하게 하거나 바탕을 바꾼다`, 'hard');
   } else if (!(r.gradLow || []).length) say('색', '좋음', `잴 수 있는 글자 ${r.textCount - r.unknownBg}개 모두 대비 기준을 넘는다${r.gradCount ? `(그라데이션 위 ${r.gradCount}개는 가장 옅은 색 단계로 쟀다)` : ''}`);
+  if (r.unreadableCss) say('색', '정보', `다른 서버에서 부른 CSS ${r.unreadableCss}개는 내용을 읽지 못한다. 마우스를 올렸을 때·초점이 갔을 때의 대비는 다 재지 못했다(없다는 뜻이 아니다). 그 CSS를 같은 주소에서 띄우거나 직접 올려 본다`);
+  if ((r.stateLow || []).length) {
+    const same = {};
+    r.stateLow.forEach(t => { (same[`${t.state} ${t.fg}/${t.bg}`] ||= { ...t, n: 0 }).n++; });
+    const kinds = Object.values(same).sort((x, y) => x.ratio - y.ratio);
+    say('색', '권장', `마우스를 올리거나 초점이 가면 글자 대비가 모자라지는 곳 ${r.stateLow.length}군데: ${kinds.slice(0, 3).map(t => `「${t.sample}」 ${t.state} ${t.fg}/${t.bg} ${t.was} → ${t.ratio}:1${t.n > 1 ? ` 같은 색 ${t.n}군데` : ''}`).join(', ')}. 누르려고 보는 순간 글자가 흐려진다(WCAG 2.2 1.4.3은 이 상태의 글자도 본다). 옅게 하지 말고 바탕을 한 단계 진하게 하거나 밑줄을 준다`, 'hard');
+  }
   (r.frames || []).forEach(f => { if (f.lowContrast.length) say('색', '꼭', `iframe(${f.src}) 안 글자 대비가 모자란 곳 ${f.lowContrast.length}군데. 낮은 곳: ${f.lowContrast.slice(0, 2).map(t => `「${t.sample}」 ${t.ratio}:1`).join(', ')}`, 'hard'); });
   if ((r.unsizedImgs || []).length) say('여백·모양', '확인', `자리를 미리 잡지 않은 그림 ${r.unsizedImgs.length}개: ${r.unsizedImgs.slice(0, 3).join(', ')}. 늦게 뜨면 아래 버튼이 밀린다. width·height나 aspect-ratio를 적는다(web.dev 「Optimize CLS」)`, 'hard');
   if ((r.brokenImgs || []).length) say('여백·모양', '권장', `그림이 깨져 보인다 ${r.brokenImgs.length}개: ${r.brokenImgs.slice(0, 3).join(', ')}. 주소를 고치거나, 아직 없으면 자리와 「채울 곳」을 보인다`, 'missing');

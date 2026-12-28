@@ -34,7 +34,7 @@ Claude Code 플러그인으로 깐다. 내 서비스 저장소에서 연 Claude 
   - `samples.json` — 예시 그림에 채우는 샘플 내용
   - `anti-defaults.json` — DESIGN.md 「쓰지 말 것」 목록
   - `systems.json` — 국내외 디자인 시스템 14곳과, 그 문서들이 패턴마다 하는 말(우리 말 요약과 원문 링크)·숫자 기준
-  - `ux.json` — 쓰는 흐름(UX) 규칙 71개, 아홉 묶음(수준·예외·눈으로·검사·근거·데모). 페이지 `/ux/`, `/llms.txt`, 스킬 문서 `ux-basics.md`가 여기서 나온다
+  - `ux.json` — 쓰는 흐름(UX) 규칙 73개, 아홉 묶음(수준·예외·눈으로·검사·근거·데모). 페이지 `/ux/`, `/llms.txt`, 스킬 문서 `ux-basics.md`가 여기서 나온다
   - `giting/` — giting.kr 메뉴판 데이터 원본 10묶음과 MIT 라이선스(`node tools/fetch-giting.mjs`로 다시 받는다). 컴포넌트 사전이 ui·app·landing 세 묶음을 쓴다
 - `src/` — 보여주는 페이지(Astro)
   - `pages/` — 첫 화면, 패턴별 페이지(`/elements/loading/` 등), 내 서비스에 맞추기 `/plan/`(조건을 고르면 패턴별 추천과 DESIGN.md), 컴포넌트 사전 `/components/`, 디자인 시스템 `/systems/`, UX 기준 `/ux/{묶음}/`(`ux/[group].astro`, 묶음마다 한 페이지·규칙마다 데모 한 쌍. `/ux/`는 첫 묶음을 연다. 화면은 `components/UxGroup.astro`), 에이전트용 규칙 요약 `/llms.txt`

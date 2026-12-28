@@ -1418,6 +1418,20 @@ pair('words-3', '글-3 숫자·금액·날짜 형식', (bad, title) => page({
 </div>`,
 }));
 
+pair('words-4', '글-4 줄여 쓴 숫자', (bad, title) => page({
+  title,
+  style: `.row b { font-variant-numeric: tabular-nums; } .row .name small { display: block; color: #5a6974; font-size: 13px; }`,
+  body: `
+<div class="app">
+  ${bar('나무 도서관', '11월 운영')}
+  <div class="main">
+    <div class="row"><span class="name">대출<small>${bad ? '목표 1만 권' : '목표 10,000권까지 40권'}</small></span><b>${bad ? '1만 권' : '9,960권'}</b></div>
+    <div class="row"><span class="name">목표 달성</span><b>${bad ? '100%' : '99%'}</b></div>
+    <div class="row"><span class="name">새 회원<small>지난주와 견줘</small></span><b>${bad ? '200% 늘었어요' : '1명 → 3명'}</b></div>
+  </div>
+</div>`,
+}));
+
 // ========== 화면 사이 흐름(2026-11-11, research/ux-flows.md): 흉내 낸 브라우저 ==========
 // 주소 줄, 「이 탭의 기록」 띠, 「← 뒤로」「새로 고침」 버튼. 데모 틀(sandbox) 안에서 진짜 history API를 부르면 부모 페이지의 기록이 움직여서
 // 기록은 배열(B.stack)로만 흉내 낸다. 화면(B.screens)은 기록 한 칸(entry)과 어떻게 왔는지(how: go·back·reload)를 받아 그린다
@@ -1946,6 +1960,38 @@ function load() {
 document.getElementById('again').addEventListener('click', function () { ${bad ? "pic.style.height = ''; " : ''}load(); });
 document.querySelectorAll('[data-say]').forEach(function (b) { b.addEventListener('click', function () { document.getElementById('st').textContent = '‘' + b.dataset.say + '’를 눌렀어요.'; }); });
 load();`,
+}));
+
+// ---------- 누른 뒤-11: 끝나지 않는 불러오기 ----------
+pair('after-11', '누른 뒤-11 끝나지 않는 불러오기', (bad, title) => page({
+  title,
+  style: `${CTL_CSS} .box { min-height: 104px; display: grid; gap: 8px; align-content: center; justify-items: start; padding: 12px; border: 1px solid #e3e8ec; border-radius: 8px; } .box p { margin: 0; } .ring { width: 20px; height: 20px; border: 3px solid #d8e0e5; border-top-color: #0e6b6b; border-radius: 50%; animation: turn 1s linear infinite; } @keyframes turn { to { transform: rotate(360deg); } } @media (prefers-reduced-motion: reduce) { .ring { animation: none; } } .main button { min-height: 44px; }`,
+  body: `
+${ctl('서버가 답하지 않는 상황(흉내) <span id="sec"></span>')}
+<div class="app" style="min-height:0">
+  ${bar('흙손 공방', '물레 체험')}
+  <div class="main">
+    <p>11월 14일 토요일</p>
+    <div><button type="button" class="primary" id="go">시간표 보기</button></div>
+    <div class="box" id="box" hidden><div class="ring" id="ring" aria-hidden="true"></div><p id="msg" role="status"></p><button type="button" id="again" hidden>다시 불러오기</button></div>
+  </div>
+</div>`,
+  script: `
+var box = document.getElementById('box'), ring = document.getElementById('ring'), msg = document.getElementById('msg'), again = document.getElementById('again'), sec = document.getElementById('sec'), go = document.getElementById('go');
+var tries = 0, n = 0, tick, t1, t2;
+function load() {
+  clearInterval(tick); clearTimeout(t1); clearTimeout(t2); n = 0; tries++;
+  box.hidden = false; ring.hidden = false; again.hidden = true; msg.textContent = '시간표를 불러오는 중이에요.'; sec.textContent = '0초';
+  tick = setInterval(function () { n++; sec.textContent = n + '초'; }, 1000);
+${bad ? `  // 답이 안 올 때를 정해 두지 않아 끝없이 돈다` : `  // 늦어지면 알리고, 정한 시간이 지나면 멈춰 다시 할 길을 준다
+  t1 = setTimeout(function () { msg.textContent = '평소보다 오래 걸리고 있어요.'; }, 2500);
+  t2 = setTimeout(function () {
+    clearInterval(tick); ring.hidden = true; again.hidden = false;
+    msg.textContent = tries < 3 ? '서버가 답하지 않아 시간표를 받지 못했어요. 고른 날짜는 그대로 있어요.' : '세 번 모두 받지 못했어요. 잠시 뒤에 다시 하거나 공방에 전화로 물어봐 주세요.';
+  }, 5000);`}
+}
+go.addEventListener('click', load);
+again.addEventListener('click', function () { load(); go.focus(); });`,
 }));
 
 // ---------- 입력-8: 인증번호 칸 ----------

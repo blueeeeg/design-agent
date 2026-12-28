@@ -76,7 +76,7 @@ const found = [];
 // 서비스가 일부러 정했을 수 있는 항목(visual-audit.js HOUSE_TOPICS와 같은 주제 이름)
 const TOPIC = { '사진 목록에 스피너': 'pattern.loading', '굵은 글자가 너무 많음': 'weight', '보라·파랑 그라데이션': 'palette', 'Inter 한 가지 서체': 'font', '이모지 제목 표시': 'decor', '과장 문구': 'copy', '「A가 아니라 B」 문장': 'copy', '대시(—) 남발': 'copy', '말투가 섞임': 'copy' };
 // 실패 이름(references/failures.md, visual-audit.js FAILS)
-const FAIL = { '갈 곳 없는 링크': 'confusing', '깨진 그림': 'missing', '크기 없는 그림': 'hard', '비밀번호 칸 자동 채우기 빠짐': 'hard', '지원 브라우저에서 안 되는 기능': 'mismatch', '지원 브라우저에서 빠지는 꾸밈': 'mismatch', '확대 막기': 'hard', '이름 없는 버튼': 'confusing', '기호만 있는 버튼': 'confusing', '처음 쓰는 사람에게 아이콘만 있는 버튼': 'confusing', '두 번 눌림 방지 없음': 'accident', '오류를 토스트로만 알림': 'accident', '위험 버튼에 첫 초점': 'accident', '사진 목록에 스피너': 'mismatch', '빈 화면 없음': 'missing', '같은 목록 안 항목 구조가 다름': 'uneven', '경계가 없는 띄운 층': 'confusing', '굵은 글자가 너무 많음': 'flat', '상태를 색만으로 표시': 'confusing', '보라·파랑 그라데이션': 'generic', 'Inter 한 가지 서체': 'generic', '이모지 제목 표시': 'generic', 'hover로만 보이는 것': 'confusing', '과장 문구': 'generic', '「A가 아니라 B」 문장': 'generic', '근거를 밝히지 않은 큰 숫자': 'generic', '대시(—) 남발': 'generic', '누를 곳이 작음': 'hard', '번호가 두 번 붙음': 'confusing', '브라우저 기본 확인창': 'confusing', '대화상자 버튼이 「확인·예」': 'confusing', '「정말 ~하시겠어요?」 제목': 'confusing', '입력이 맞을 때까지 제출 잠금': 'confusing', '저절로 움직이는데 멈춤 없음': 'hard', '끌기로만 하는 동작': 'hard', '키보드로 못 누르는 곳': 'hard', '꺼진 이유가 title에만 있음': 'confusing', '말투가 섞임': 'confusing', 'placeholder만 있는 입력': 'confusing', '미리 체크된 동의': 'deceive', '붙여넣기 막기': 'hard', '한글 조합 중 Enter로 보냄': 'accident', '인증번호 칸 설정 빠짐': 'hard', '소리 나는 자동 재생': 'hard', '처음부터 열린 창': 'interrupt', '링크가 아닌 이동': 'confusing' };
+const FAIL = { '갈 곳 없는 링크': 'confusing', '깨진 그림': 'missing', '크기 없는 그림': 'hard', '비밀번호 칸 자동 채우기 빠짐': 'hard', '지원 브라우저에서 안 되는 기능': 'mismatch', '지원 브라우저에서 빠지는 꾸밈': 'mismatch', '확대 막기': 'hard', '이름 없는 버튼': 'confusing', '기호만 있는 버튼': 'confusing', '처음 쓰는 사람에게 아이콘만 있는 버튼': 'confusing', '두 번 눌림 방지 없음': 'accident', '오류를 토스트로만 알림': 'accident', '위험 버튼에 첫 초점': 'accident', '지우기 버튼이 가장 눈에 띔': 'accident', '사진 목록에 스피너': 'mismatch', '빈 화면 없음': 'missing', '같은 목록 안 항목 구조가 다름': 'uneven', '경계가 없는 띄운 층': 'confusing', '굵은 글자가 너무 많음': 'flat', '상태를 색만으로 표시': 'confusing', '보라·파랑 그라데이션': 'generic', 'Inter 한 가지 서체': 'generic', '이모지 제목 표시': 'generic', 'hover로만 보이는 것': 'confusing', '과장 문구': 'generic', '「A가 아니라 B」 문장': 'generic', '근거를 밝히지 않은 큰 숫자': 'generic', '대시(—) 남발': 'generic', '누를 곳이 작음': 'hard', '번호가 두 번 붙음': 'confusing', '브라우저 기본 확인창': 'confusing', '대화상자 버튼이 「확인·예」': 'confusing', '「정말 ~하시겠어요?」 제목': 'confusing', '입력이 맞을 때까지 제출 잠금': 'confusing', '저절로 움직이는데 멈춤 없음': 'hard', '끌기로만 하는 동작': 'hard', '키보드로 못 누르는 곳': 'hard', '꺼진 이유가 title에만 있음': 'confusing', '말투가 섞임': 'confusing', 'placeholder만 있는 입력': 'confusing', '미리 체크된 동의': 'deceive', '붙여넣기 막기': 'hard', '한글 조합 중 Enter로 보냄': 'accident', '인증번호 칸 설정 빠짐': 'hard', '소리 나는 자동 재생': 'hard', '처음부터 열린 창': 'interrupt', '링크가 아닌 이동': 'confusing' };
 const add = (level, rule, why, els = []) => found.push({ level, rule, why, at: els.slice(0, 3).map(where), fail: FAIL[rule], ...(TOPIC[rule] && { topic: TOPIC[rule] }) });
 
 if (badViewport) add('꼭', '확대 막기', zoomWhy, [doc.querySelector('meta[name="viewport"]')]);
@@ -92,7 +92,9 @@ const iconOnly = buttons.filter(b => !text(b) && (b.getAttribute('aria-label') |
 if (iconOnly.length && sel.skill === 'first') add('권장', '처음 쓰는 사람에게 아이콘만 있는 버튼', '아이콘만으로는 뜻을 모른다. 글자 라벨을 같이 둔다', iconOnly);
 
 // 2. 결제·송금·주문 버튼을 누른 뒤 두 번 눌리지 않게 막았나
-const money = buttons.filter(b => /결제|송금|이체|주문하기|주문 완료|구매|pay|order|checkout|transfer/i.test(text(b)));
+// 다른 사이트로 가는 링크(「첫 결제 30% 할인」)는 여기서 결제하지 않는다
+const goesOut = b => b.matches('a[href]') && /^(https?:)?\/\//i.test(b.getAttribute('href'));
+const money = buttons.filter(b => !goesOut(b) && /결제|송금|이체|주문하기|주문 완료|구매|pay|order|checkout|transfer/i.test(text(b)));
 // 누른 뒤 잠그는 코드는 스크립트나 상태 CSS에 있다. HTML에 처음부터 박힌 disabled는 누른 뒤 잠금이 아니라 세지 않는다
 const guarded = /\.disabled\s*=|setAttribute\(\s*['"](disabled|aria-busy)|toggleAttribute\(\s*['"]disabled|aria-busy/.test(scripts) || /\[aria-busy|:disabled/.test(css);
 if (money.length && !guarded && action !== 'light') add('꼭', '두 번 눌림 방지 없음', '결제·주문·송금 버튼을 누른 뒤 잠그는 코드(disabled, aria-busy)가 보이지 않는다. 두 번 결제될 수 있다', money);
@@ -192,6 +194,16 @@ const dangerFirst = [...doc.querySelectorAll('dialog, [role="dialog"], [role="al
   return first && isDanger(first) ? [first] : [];
 });
 if (dangerFirst.length) add('꼭', '위험 버튼에 첫 초점', `대화상자의 ${dangerFirst.slice(0, 3).map(b => `「${text(b) || b.value || b.getAttribute('aria-label')}」`).join(', ')} 버튼에 첫 초점이 간다. 창이 열리자마자 Enter나 Space를 누르면 바로 지운다. 첫 초점을 취소에 둔다(autofocus). 위험 버튼은 취소 다음 자리에`, dangerFirst);
+// 지우기 버튼이 주 버튼과 같은 색이거나, 화면에서 혼자 색으로 채워져 있다(references/ux-basics.md 사고-3)
+// 이름으로만 본다. 「초기화」「종료」는 필터·상담처럼 되돌릴 수 있는 것이 많아 뺀다. 마지막 확인 창 안의 빨간 버튼은 괜찮다
+const fillOf = b => { const m = (getComputedStyle(b).backgroundColor || '').match(/^rgba?\((\d+), (\d+), (\d+)(?:, ([\d.]+))?\)$/); return m && (m[4] == null || +m[4] > 0.5) && Math.max(+m[1], +m[2], +m[3]) - Math.min(+m[1], +m[2], +m[3]) >= 40 ? `${m[1]},${m[2]},${m[3]}` : null; };
+const pushes = [...doc.querySelectorAll('button, [role="button"], input[type="submit"], input[type="button"]')].filter(b => !b.disabled && !isCancel(b) && btnName(b));
+const erases = b => /삭제|지우기|탈퇴|비우기|\b(delete|remove)\b/i.test(btnName(b));
+const inDlg = b => !!b.closest('dialog, [role="dialog"], [role="alertdialog"]');
+const others = pushes.filter(b => !erases(b) && !isDanger(b));
+const mainFills = new Set(others.map(fillOf).filter(Boolean));
+const loudErase = pushes.filter(b => erases(b) && fillOf(b) && (mainFills.has(fillOf(b)) || (visible(b) && !inDlg(b) && !mainFills.size && others.some(o => visible(o) && !inDlg(o)))));
+if (loudErase.length) add('확인', '지우기 버튼이 가장 눈에 띔', `${loudErase.slice(0, 3).map(b => `「${text(b) || b.value || b.getAttribute('aria-label')}」`).join(', ')}. 주 버튼과 같은 색이거나 화면에서 혼자 색으로 채워져 있다. 읽지 않고 누르기 쉽다. 첫 입구는 보통 버튼으로 두고, 마지막 확인 창에서만 주 버튼과 다른 위험 색을 쓴다. 탈퇴 화면처럼 그 일만 하는 화면이면 그대로 둔다`, loudErase);
 // 입력이 다 맞을 때까지 제출 버튼을 잠그면 무엇이 틀렸는지 모른다. 누를 때 검사하고 첫 오류 칸으로 옮긴다
 // HTML에 처음부터 박힌 disabled(--run-scripts 전 원본)나 「disabled = !valid」 같은 코드를 본다
 const rawDoc = runScripts ? new JSDOM(raw).window.document : doc;

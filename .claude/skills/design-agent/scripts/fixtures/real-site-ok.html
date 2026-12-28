@@ -10,12 +10,13 @@
 </style>
 </head>
 <body>
-<!-- 걸리면 안 되는 것(2026-12-28 실제 사이트 8곳): 맨 위로의 #, 버튼 안 아이콘 크기, 로고가 든 badge, 이름과 같은 title, 창 안의 자주 묻는 질문 -->
+<!-- 걸리면 안 되는 것(2026-12-28 실제 사이트 8곳): 맨 위로의 #, 버튼 안 아이콘 크기, 로고가 든 badge, 이름과 같은 title, 창 안의 자주 묻는 질문, 다른 사이트로 가는 「첫 결제」 링크 -->
 <main>
 <h1>산책 지도</h1>
 <button type="button" class="btn"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M0 5h10"/></svg>길 찾기</button>
 <nav aria-label="쪽"><button type="button" class="btn" aria-label="이전 페이지" title="이전 페이지" disabled>‹</button><button type="button" class="btn">1</button></nav>
 <p class="footer-badge"><a href="https://example.com/"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="산책 연합 회원" width="120" height="40"></a></p>
+<p><a class="btn" href="https://example.com/?via=walk" target="_blank" rel="noopener sponsored">산책 앱 시작하기(첫 결제 30% 할인)</a></p>
 <p><a href="#">↑ 맨 위로</a></p>
 </main>
 <div role="dialog" aria-labelledby="qt" style="border: 1px solid #999" hidden><h2 id="qt">자주 묻는 질문</h2><details><summary>정말 무료인가요?</summary><p>돈을 받지 않습니다.</p></details><button type="button" class="btn">닫기</button></div>

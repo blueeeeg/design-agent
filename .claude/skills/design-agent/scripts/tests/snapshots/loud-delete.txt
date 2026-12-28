@@ -1,0 +1,6 @@
+$ check-screen.mjs scripts/fixtures/loud-delete.html
+[exit 0]
+검사: .claude/skills/design-agent/scripts/fixtures/loud-delete.html
+해당하는 실패: 사고 위험 1 (이름 뜻과 고치는 순서: references/failures.md)
+- [확인 · 사고 위험] 지우기 버튼이 가장 눈에 띔: 「모임 삭제」. 주 버튼과 같은 색이거나 화면에서 혼자 색으로 채워져 있다. 읽지 않고 누르기 쉽다. 첫 입구는 보통 버튼으로 두고, 마지막 확인 창에서만 주 버튼과 다른 위험 색을 쓴다. 탈퇴 화면처럼 그 일만 하는 화면이면 그대로 둔다
+    위치: <button.primary>

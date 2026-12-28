@@ -20,7 +20,7 @@
   - 정리: `LEARNED.md` 2026-11-06, `.claude/skills/design-agent/references/failures.md` 근거 줄
   - 가져온 것: 「흔한 기본값」 검사 8개(카드 세트, 제목 한 단어 강조, 01·02·03 번호, 작은 고정폭 라벨, 글 끝 화살표, 섹션마다 등장 움직임, 모든 카드 hover, 움직임 줄이기 대응 없음), 만들기 전 계획을 쓰고 거르기, 눈에 띄는 것은 한 곳, 버튼·오류 문구 점검
   - 넣지 않은 것: 「검정 대신 #111」(Material은 어두운 바탕으로 #121212를 권한다), 가운뎃점 메타 글(한국어에서 흔한 표기)
-  - 다시 볼 곳: 그 경로의 커밋 기록 · 2026-11-26(바뀐 것 없음)
+  - 다시 볼 곳: 그 경로의 커밋 기록 · 2026-12-28(바뀐 것 없음)
 - **Claude Design** (Anthropic Labs) — https://www.anthropic.com/news/claude-design-anthropic-labs · 2026-11-06 · 공식 글 세 개(출시 2026-04-17, 업데이트 2026-06-17, 옮기기 안내)
   - 내용: 코드와 디자인 파일에서 디자인 시스템을 읽어 만들고, 결과를 시스템에 맞춰 스스로 검사한다. Claude Code `/design-sync`·`/design`. 따로 있던 사이트는 2026-12-14에 닫힌다
   - 우리와 다른 곳: 상황별 패턴 방식 고르기, 흔한 AI 기본값 거르기, 조건별 기준은 공식 글에 없다
@@ -32,27 +32,27 @@
   - 가져온 것: 실패 이름 아홉 가지(`references/failures.md`), 잘 만든 예시(`examples/`), 다른 눈 리뷰, 「확인 못 한 것」, 상자 관계·아이콘 검사
   - 바뀐 것: 1.1.0(2026-11-04) 크기를 정하지 않은 글자 찾기(기본 글자 크기를 살짝 바꿔 따라 변하는 글자), 포커스 링이 이웃 글자를 덮는지, 실패하면 종료 코드 1. 1.1.1(2026-11-05) 스크롤바 흔들림 수정
   - 남은 것: 한 프레임 튐 같은 움직임(StyleSeed가 2026-11-12에 재는 법을 냈다. 아래 StyleSeed), 목록 아래 빈 공간, 예시 더 늘리기
-  - 다시 볼 곳: 저장소 `stageshow/` 커밋 기록 · 2026-11-26(바뀐 것 없음)
+  - 다시 볼 곳: 저장소 `stageshow/` 커밋 기록 · 2026-12-28(바뀐 것 없음)
 - **Impeccable** — https://github.com/pbakaus/impeccable (Apache 2.0), https://impeccable.style · 2026-10-26 이름만, 2026-11-06 원문(SKILL, craft-floor)을 읽음
   - 내용: 페이지 목적 넷(설득·조작·읽기·경험)으로 과감함을 정하고, 바닥 기준과 거부 목록을 둔다. 거부 목록 상당수가 우리 「흔한 기본값」과 겹친다
   - 우리에게 없는 것: 브라우저 기본으로 남은 포커스 링·글자 선택색, 1px 테두리 + 넓고 옅은 그림자 카드, 이유 없는 모달
   - 가져온 것: 제목 위 여백이 아래 여백보다 커야 함(검사, 2026-11-06)
   - 바뀐 것(skill 4.8.1~4.11.0, 2026-11-08~24): 긴 DESIGN.md는 짧은 지도만 주고 필요한 부분을 찾아 읽게 함(`design-compact`), 코드가 DESIGN.md와 어긋나면 어느 줄과 어긋나는지 이름을 댐, 만든 움직임을 찍어 그 증거로 리뷰. 4.9.0부터 로그인하면 DESIGN.md와 리뷰를 올린다(끄는 명령이 있다). 남에게 권할 때 알릴 점이다. 우리 DESIGN.md가 길어지면 「지도」 생각을 쓴다
-  - 다시 볼 곳: 저장소 릴리스(마지막 skill-v4.11.0, 2026-11-24)와 커밋 · 2026-11-26
+  - 다시 볼 곳: 저장소 릴리스(마지막 skill-v4.11.0, 2026-11-24)와 커밋 · 2026-12-28(skill 4.13.22 베타. 대부분 커밋 제목만 봄)
 - **Taste Skill** — https://github.com/Leonxlnx/taste-skill (MIT, 포크가 많고 이것이 원본) · 2026-11-06 원문과 CHANGELOG를 읽음
   - 내용: 회사 웹사이트·랜딩 전용. 업종(가게·상품·서비스·소프트웨어)이 사진·효과·서체를 정하고, 팔레트·첫 화면을 무작위로 뽑아 기록해 겹치지 않게 한다. 앱 안 패턴은 다루지 않는다
-  - 다시 볼 곳: `CHANGELOG.md`(2.5.1, 2026-11-07. 랜딩용 다듬기라 반영할 것 없음) · 2026-11-26
+  - 다시 볼 곳: `CHANGELOG.md`(2.5.1, 2026-11-07. 랜딩용 다듬기라 반영할 것 없음) · 2026-12-28(2.6.0. 반영할 것 없음)
 - **Hallmark** — https://github.com/Nutlope/hallmark (MIT), usehallmark.com · 2026-10-26 이름, 2026-11-06 ROADMAP을 읽음
   - 바뀐 것: 테마 50개(2026-10-27). ROADMAP에 새 AI 기본값(크림 바탕만, 알약 버튼, 거의 검정 + 형광 하나, 가는 선 신문 모양), 다시 만들 때 링크·입력칸이 빠지면 실패
   - 가져온 것: 알약 버튼 검사(2026-11-06). 링크·입력칸 수 견주기는 미룸
-  - 다시 볼 곳: 커밋 기록, `ROADMAP.md` · 2026-11-26(버그 수정과 기여 안내뿐)
+  - 다시 볼 곳: 커밋 기록, `ROADMAP.md` · 2026-12-28(바뀐 것 없음)
 - **StyleSeed** — https://github.com/bitjaru/styleseed (MIT) · 2026-10-26 이름, 2026-11-06 원문
   - 바뀐 것(2026-11-05 PR): 「항상·절대」 규칙에 적용 범위를 붙이고 그런 말투를 검사로 막음, 막는 규칙 위반은 점수와 따로 실패, 여러 화면 견주기, 결정 사례에 근거 등급
   - 가져온 것: 단정 문장에 적용 범위 붙이기(`visual-basics.md`, `design-rules.json` `guide.always.where`, 2026-11-06)
   - 바뀐 것(2026-11-11~25, PR #125~#151): 그린 화면에서만 보이는 결함을 잰다(금액이 두 줄로 갈림, 글자끼리 겹침, 글자가 상자 밖으로). 전환 중 「한 프레임 튐」을 애니메이션 시계를 멈추고 한 프레임씩 넘기며 잰다(#132). 디자인 시스템 7곳을 실제로 잰 값(버튼·입력칸 높이, 모서리, 표 행)을 「7곳 중 6곳에서 약 32px」처럼 보인다(#147)
   - 가져온 것: 금액이 두 줄로 갈림 검사(`visual-audit.js`, 브라우저, 2026-11-26)
   - 남은 것: 프레임 튐 재기, 7곳 실측값을 우리 `systems.json` 기본 크기 근거와 견주기
-  - 다시 볼 곳: 닫힌 PR 목록 · 2026-11-26
+  - 다시 볼 곳: 닫힌 PR 목록 · 2026-12-28(반영할 것 없음)
 - **ko-design-md** — https://github.com/CaesiumY/ko-design-md (MIT) · 2026-11-06
   - 바뀐 것(2026-10-30~11-02): 브랜드가 실제로 쓴 역할 이름만 남김, 그라데이션 위 글자 대비를 그라데이션 색 전부로 판정
   - 가져온 것: 그라데이션 글자·바탕 위 글자를 색 단계마다 재기(2026-11-06)
@@ -62,27 +62,27 @@
   - 정리: `LEARNED.md` 3절
   - 바뀐 것(2026-11-07~25): 폼 오류 지침 11줄(2026-11-21: 고치면 오류 지우기, 너무 이른 검사, 실패해도 값 남기기, 공백·하이픈 받기, 붙여넣기, 사라지지 않는 오류), 한글·일본어·중국어 조합 중 Enter(2026-11-07), 지도·Qt 갈래
   - 가져온 것(2026-11-26): 근거를 따라가 원문(Chrome Modern Web Guidance, GOV.UK)을 읽고 UX 기준 입력-13~15와 검사 「한글 조합 중 Enter로 보냄」. 나머지는 이미 있다(입력-3·4·6·7, 「실패했을 때」 토스트의 피하는 곳)
-  - 다시 볼 곳: 커밋 기록 · 2026-11-26
+  - 다시 볼 곳: 커밋 기록 · 2026-12-28(반영할 것 없음)
 - **giting.kr 메뉴판** — https://github.com/hanmariyang/giting-skills (MIT) · 2026-10-28~29 데이터를 받음, 2026-11-06 다시 봄
   - 가져온 것: 컴포넌트 사전 235개(`/components/`), 패턴 방식마다 데모 링크. 고지는 `NOTICE.md`
   - 바뀐 것: flow-menu(2026-10-30, 결제·가입·예약 등을 화면 다섯 장 흐름으로), hangul-wrap 0.2.0(글자 200%·확대 200%에서 버튼이 잘리나), motion-menu(2026-11-04). 2026-11-17 chart-menu 0.1.0(질문으로 차트 48종 고르기), app-menu 라이브 액티비티 16종. 차트 고르기는 대시보드 패턴을 만들 때 링크 거리
-  - 다시 볼 곳: 커밋 기록 · 2026-11-26
+  - 다시 볼 곳: 커밋 기록 · 2026-12-28(바뀐 것 없음)
 - **jakub.kr** (Jakub Krehel) — https://jakub.kr, 스킬 https://github.com/jakubkrehel/skills (MIT) · 2026-11-10 · 서브에이전트가 글 8편과 SKILL.md 9개를 읽음
   - 정리: `jakub-kr.md`
   - 가져온 것(2026-11-10): 검사 11개(겹친 모서리, 묶음 사이 여백, 숫자 자리, 얇은 굵기, hover 미디어 쿼리, transition all, 매일 쓰는 화면의 움직임 길이, 브라우저 확인창·대화상자 버튼 문구·「정말」 제목, 제출 잠금, 멈춤 없는 자동 넘김, 끌기로만), `palette.mjs`(브랜드 색 단계·역할별 색), `references/try-pages.md`(상태 바꿔 보기·방식 끼워 보기·극단 상황 나란히·틀렸다고 증명해 보기), 리뷰 쓰는 법(싼 고치기부터, 원인 하나는 한 줄, 잰 것·계산한 것·짐작한 것), 리뷰 전에 그 서비스 문서 읽기
   - 넣지 않은 것: 영문 조판(자간 음수, 한 줄 60~75자, 곡선 따옴표), 취향 값(세 겹 그림자, 사진 외곽선), 서로 어긋나는 값(등장 움직임 길이, 아이콘 선 굵기), `disable-model-invocation`(말로 부르는 스킬이 안 돈다)
   - 바뀐 것(2026-11-12~19): `better-motion` 스킬(2026-11-18. 얼마나 자주 보나가 움직일지를 정한다, 하루에 여러 번 여는 메뉴는 열 때 움직이지 않고 닫을 때만, 움직임만으로 알리지 않는다), `upskill`(작업 기록을 읽어 도구를 제안. 우리 일과 맞지 않다), `teardown` 뺌, 스킬 문장 정리
   - 가져온 것(2026-11-26): DESIGN.md 「움직임」에 매일 쓰면 열 때 움직이지 않기(`src/scripts/design-md-parts.js`)
-  - 다시 볼 곳: 저장소 커밋 기록, https://jakub.kr/writing/notes · 2026-11-26
+  - 다시 볼 곳: 저장소 커밋 기록, https://jakub.kr/writing/notes · 2026-12-28(저장소만. `viewport-audit`, 폼 오류색)
 - **DESIGN.md 규격** — https://github.com/google-labs-code/design.md (Apache 2.0) · 2026-11-06: main은 2026-10-16 뒤로 그대로, 움직임·말투 섹션 PR이 열려 있었다
   - 바뀐 것(2026-11-17~18): Motion & Micro-interaction(목적 이름 토큰 state-change·surface-enter·surface-exit)과 Voice & Content Strategy(말투, 용어, 버튼 이름, 빈·로딩·오류 문구, 숫자·날짜) 섹션이 합쳐졌다. 섹션 순서는 Shapes 다음 Motion, Voice, Components. 파일을 가리키는 `@경로` 참조, 묶음 토큰도 들어왔다. 열린 PR: 아이콘 섹션, 색각 대비 린트
   - 가져온 것(2026-11-26): DESIGN.md 초안에 `motion:` 토큰과 「움직임」「화면 글」 섹션(`src/scripts/design-md-parts.js`를 스킬 `recommend.mjs`와 사이트 /plan/이 같이 쓴다)
-  - 다시 볼 곳: 릴리스, PR · 2026-11-26
+  - 다시 볼 곳: 릴리스, PR · 2026-12-28(0.5.0은 태그만 있고 릴리스는 0.4.0이라 태그를 본다)
 - **Chrome Modern Web Guidance** — https://github.com/GoogleChrome/modern-web-guidance-src (Apache 2.0, Chrome·Edge·Firefox·MDN 팀이 관리, 문서 https://developer.chrome.com/docs/modern-web-guidance) · 2026-11-26 · ui-ux-pro-max 근거를 따라가 찾음. 폼 안내 셋(한글 조합 중 Enter, 입력 뒤 검증, 필수 칸)을 직접 읽음
   - 내용: 코딩 에이전트용 웹 플랫폼 안내. 폼(자동 채우기, 문자 인증번호, 입력 뒤 검증), 화면 동작(대화상자 닫기, 모달 뒤 스크롤 막기, 밀어서 지우기, 전환), 접근성·성능 갈래. 무엇을 고를지보다 어떻게 만들지(브라우저 기능)를 말한다
   - 가져온 것(2026-11-26): UX 기준 입력-13(한글 조합 중 Enter, 검사 「한글 조합 중 Enter로 보냄」), 입력-14(고치면 오류를 바로 지움)의 근거. 출처 주소는 `research/ux-rules.md`
   - 남은 것: 화면 동작 갈래(대화상자 닫기, 모달 뒤 스크롤)를 우리 「가벼운 메뉴 열기」·누구나-2 근거와 견주기
-  - 다시 볼 곳: 저장소 커밋 기록 · 2026-11-26
+  - 다시 볼 곳: 저장소 커밋 기록 · 2026-12-28(폼 안내 #3828)
 - **바뀐 게 없는 곳**(2026-11-06, 2026-11-26 다시 봐도 그대로): Vercel Web Interface Guidelines(https://github.com/vercel-labs/web-interface-guidelines, 마지막 2026-10-05), uxpatterns.dev(https://github.com/thedaviddias/ux-patterns-for-developers, MCP와 llms.txt가 있다. 라이선스 파일 종류 확인 필요), oh-my-design(사이트 작업뿐), supanova(https://github.com/uxjoseph/supanova-design-skill, 라이선스 표시 없음, 2026-03 뒤로 그대로)
 - **다른 팀의 화면 제작 스킬** — 비공개라 이름·주소를 적지 않는다 · 2026-11-05
   - 가져온 것: 디자인 시스템 위에서 만들 때 값마다 출처 달기(`HANDOFF.md` 2026-11-05)
@@ -185,6 +185,38 @@
 - 보고 뺀 것: 남의 화면을 복제하는 도구, 실제 회사 캡처 모음, 라이선스가 「All Rights Reserved」인 것, 이미 있는 검사기와 겹치는 것(규칙 72개짜리 검사기, 대비·팔레트 MCP), 서비스 가입이 있어야 도는 것, 스타일 묶음
 - 못 읽은 것: Owl-Listener/designer-skills(MIT, 별 약 3.5천, 2026-11-19 마지막 push), GitHub 검색어 넷(로그인 없는 API 한도), Figma 블로그 새 글 둘(2026-11-20·23, 제목만)
 
+## 후보(2026-12-28)
+
+GitHub에서 별이 많은 디자인 스킬을 찾았다. 검색어 15개와 주제 6개로 454개를 모으고, 디자인과 관련 있고 별 300개 이상인 102개에서 우리 일과 겹치는 13곳을 골라 서브에이전트가 원문을 일부씩 읽었다. 별 수는 그날 API 값이고, 별 준 사람 목록은 볼 수 없어 진위는 모른다. 아직 아무것도 반영하지 않았다.
+
+반영 후보(우리 문서와 스크립트를 다시 찾아 없거나 일부만 있는 것을 확인했다):
+
+1. 후기·수치·로고·인증은 받은 것만 쓰고, 없으면 「채울 곳」으로 둔다 — anti-slop. 지금은 「근거 없는 큰 숫자」 검사와 `on-system.md`의 토큰만 있다
+2. 만든 화면의 버튼과 링크를 모두 눌러 결과를 남긴다. 빈 링크(`href="#"`) 검사 — anti-slop, oil-ui. 지금은 리뷰에만 「눌러 본다」가 있다
+3. 늦게 온 글꼴·이미지·데이터로 누르려던 것이 밀리지 않는다. 깨진 그림·크기 없는 그림 검사 — emilkowalski `fix-layout-shift`, oil-ui
+4. DESIGN.md를 규격 0.5.0에 맞춘다. `layout:`은 규격에 없는 키라 내보낼 때 버려질 수 있고, 「움직임」「화면 글」은 규격의 섹션 이름으로 읽히지 않는다 — 규격 문서와 린터 소스를 읽고 판단했다. 린터는 돌리지 않았다
+5. 로그인 칸의 `autocomplete` 값(username, current-password, new-password), 초점이 가도 오류색 유지 — modern-web-guidance, jakubkrehel
+6. hover·focus 때의 대비, 삭제 버튼이 주 버튼 색인지 — ux-ui-agent-skills
+7. 끝나지 않는 로딩(지연 안내, 시간 초과, 다시 시도 한도) — open-design. 초 단위 값은 1차 근거를 찾아야 한다
+8. 한 일을 끝내는 데 누르는 횟수·칸·화면을 세어 고치기 전후를 견준다 — product-engineer-skills
+9. 줄여 쓴 숫자는 올림하지 않는다, 아주 작은 수의 변화는 % 대신 이전 값 — dashboard-design-skill
+
+읽은 곳:
+
+- **ui-skills** — https://github.com/ibelick/ui-skills (MIT, 별 12,749) · 지적마다 기준·닿는 화면·고치는 법을 증명하고 못 하면 뺀다. 실행 중에 원격 스킬을 받아 따르는 구조라 그대로 쓰지 않는다
+- **anti-slop** — https://github.com/miqdadbadjuber/anti-slop (MIT, 11,977) · 규칙 40개. 줄표 금지처럼 절대적인 규칙은 우리와 맞지 않는다
+- **oil-ui** — https://github.com/oil-oil/oil-ui (MIT, 4,923) · 첫 화면을 작게 줄여 3초 보기, 「무엇이 보이면 다 된 것인가」를 먼저 적기
+- **antialgorithm** — https://github.com/mankidev/antialgorithm (MIT, 2,524) · 기본값을 먼저 말하고 피한다. 난수로 방향을 뽑는 것은 조건으로 고르는 우리와 반대다
+- **designer-skills** — https://github.com/Owl-Listener/designer-skills (MIT, 3,814) · 열 개 남짓만 읽음. 평가 문제에 「그럴듯하지만 얕은 답」을 가르는 함정을 둔다
+- **ai-design-skills** — https://github.com/elayadesign/ai-design-skills (MIT, 18,002) · 랜딩과 Figma 스킬. 두 스킬끼리 값이 어긋나고 근거가 없다. 가져올 것 없음
+- **product-engineer-skills** — https://github.com/Trystan-SA/product-engineer-skills (MIT, 2,095) · 흐름 비용 세기, 토큰 사용률
+- **ux-ui-agent-skills** — https://github.com/plugin87/ux-ui-agent-skills (MIT, 3,366) · 검사 52개 중 일부만 읽음. 상태별 대비, 잰 파일의 해시 남기기
+- **platform-design-skills** — https://github.com/ehmo/platform-design-skills (MIT, 728) · 네이티브 앱을 다룰 때 참고. 일부만 읽음
+- **tinte** — https://github.com/Railly/tinte (MIT, 642) · 토큰을 우회한 색을 파일과 줄로 찾는다. 같은 날 만든 `check-tokens.mjs`와 같은 일이다
+- **stitch-skills** — https://github.com/google-labs-code/stitch-skills (Apache 2.0, 19,100) · 코드나 주소에서 DESIGN.md를 거꾸로 뽑는다. 긁어 온 글은 지시가 아니라 데이터로 다룬다
+- **open-design** — https://github.com/nexu-io/open-design (Apache 2.0, 113,762) · 스킬 171개 중 규칙 문서 몇 개만 읽음. 규칙마다 「자동 검사함 / 안내만」을 구분한다
+- **huashu-design** — https://github.com/alchaincyf/huashu-design (MIT, 32,929) · 깨진 그림·큰 빈 상자·잘린 제목 검사. 교훈을 관찰 → 재현 → 문서 → 검사 순으로 올린다
+
 ## 새로 찾을 곳
 
 - GitHub: anthropics/skills, 「design skill」「ui skill」「DESIGN.md」「design tokens agent」「ai slop」 검색, 별이 빠르게 느는 저장소
@@ -196,6 +228,7 @@
 
 ## 점검 기록
 
+- 2026-12-28: 별이 많은 GitHub 저장소를 찾고(위 「후보(2026-12-28)」), 이미 본 저장소의 바뀐 것을 봤다. 웹 출처·디자인 시스템·레퍼런스 사이트는 보지 않았다. ko-design-md는 새 커밋이 있는 것만 확인하고 내용은 못 봤다. 반영은 아직 없다
 - 2026-11-26: 두 번째 점검. GitHub 저장소는 직접, 웹 출처와 새로 찾기는 서브에이전트 둘이 봤다. 반영한 것 — DESIGN.md 「움직임」「화면 글」(규격 합쳐짐), UX 기준 입력-13~15와 검사 「한글 조합 중 Enter로 보냄」, 검사 「금액이 두 줄로 갈림」(브라우저), `SOURCES.md` 사실 고치기. 미룬 것은 `HANDOFF.md` 다음 할 일 16번. 못 연 곳: Material 블로그, KRDS 공지, UIBOWL MCP 조건(Notion), 요즘IT 목록, GeekNews 검색
 - 2026-11-06: 반영한 것 — 사실 고치기(SOURCES, systems.json AI 연결, Apple·Polaris), 새 검사 넷, 숨김 버그, 기준 세기·「고칠 것 없음」·적용 범위·규칙 네 갈래. 자세한 것은 `HANDOFF.md` 2026-11-06(오후)
 - 2026-11-06: 목록을 처음 만들고 첫 점검을 했다(기존 도구·스킬 14곳, 디자인 시스템 14곳, 레퍼런스 사이트 7곳, 새로 찾기). 못 연 곳: UIBOWL MCP 안내(Notion), Mobbin 약관(403), Refero 약관 본문, Atlassian 「with AI」, Material 블로그, KRDS 공지

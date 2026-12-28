@@ -1,4 +1,4 @@
-// 화면 검사(check-screen.mjs, check-visual.mjs)만 jsdom을 쓴다. 없으면 스택 오류 대신 할 일을 알리고 2로 끝낸다. 여기서 설치하지 않는다
+// 화면을 읽는 검사(check-screen, check-visual, check-tokens, compare-pages)만 jsdom을 쓴다. 없으면 스택 오류 대신 할 일을 알리고 2로 끝낸다. 여기서 설치하지 않는다
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 

@@ -1,0 +1,27 @@
+$ check-tokens.mjs --tokens scripts/fixtures/tokens.json scripts/fixtures/tokens-off.html
+[exit 1]
+토큰 대조: .claude/skills/design-agent/scripts/fixtures/tokens-off.html
+읽은 토큰(.claude/skills/design-agent/scripts/fixtures/tokens.json): 색 4개 · 글자 크기 2개 · 여백 3개 · 모서리 0개
+
+[고치기 권함] 토큰과 비슷하지만 다른 색 1가지 2곳. 잘못 옮겨 적었을 수 있다. 토큰으로 바꾼다
+- #2a5fe0 · 2곳 · tokens-off.html :root { --my-blue }, tokens-off.html .btn { background } · 가장 가까운 토큰 color.blue.600 #2563eb, color.primary #2563eb
+
+[고치기 권함] 토큰에 없는 색 3가지 3곳
+- #ffe8cc · 1곳 · tokens-off.html body { background } · 가장 가까운 토큰 color.surface #ffffff
+- tomato · 1곳 · tokens-off.html .card { border } · 가장 가까운 토큰 color.surface #ffffff(많이 다름)
+- #0a7d55 · 1곳 · tokens-off.html <p style> { color } · 가장 가까운 토큰 color.blue.600 #2563eb, color.primary #2563eb(많이 다름)
+
+[고치기 권함] 토큰에 없는 글자 크기 1가지 1곳
+- 15px · 1곳 · tokens-off.html body { font } · 가장 가까운 토큰 fontSize.md 14px, fontSize.lg 16px
+
+[고치기 권함] 토큰에 없는 여백 1가지 3곳
+- 13px, -13px · 3곳 · tokens-off.html .card { padding }, tokens-off.html .card { gap }, tokens-off.html .card { margin-top } · 가장 가까운 토큰 space.3 12px, space.4 12px
+
+[확인] 토큰과 값이 같은데 직접 쓴 값 4가지 5곳. 토큰이 바뀌면 따라가지 못한다. 변수로 바꾼다
+- #ffffff, hsl(0 0% 100%) · 2곳 · tokens-off.html body { background }, tokens-off.html .btn { color } · 같은 토큰 color.surface #ffffff
+- rgb(27 31 36) · 1곳 · tokens-off.html body { color } · 같은 토큰 color.text #1b1f24
+- 8px · 1곳 · tokens-off.html .btn { padding } · 같은 토큰 space.2 8px
+- 12px · 1곳 · tokens-off.html .btn { padding } · 같은 토큰 space.3 12px, space.4 12px
+
+견줄 토큰이 없어 재지 않음: 모서리(직접 쓴 값 1곳)
+토큰에 없는 값 6가지 9곳

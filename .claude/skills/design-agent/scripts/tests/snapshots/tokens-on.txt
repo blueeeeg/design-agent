@@ -1,0 +1,11 @@
+$ check-tokens.mjs --tokens scripts/fixtures/tokens.css scripts/fixtures/tokens-on.html
+[exit 0]
+토큰 대조: .claude/skills/design-agent/scripts/fixtures/tokens-on.html
+읽은 토큰(.claude/skills/design-agent/scripts/fixtures/tokens.css): 색 7개 · 글자 크기 2개 · 여백 3개 · 모서리 2개
+
+[확인] 토큰과 값이 같은데 직접 쓴 값 2가지 2곳. 토큰이 바뀌면 따라가지 못한다. 변수로 바꾼다
+- #101418 · 1곳 · tokens-on.html .card { background } · 같은 토큰 --color-surface #101418
+- rgb(240, 243, 246) · 1곳 · tokens-on.html .card { color } · 같은 토큰 --color-text #f0f3f6
+
+이름으로 종류를 가리지 못해 견주지 않은 크기 토큰 1개: --control-height
+토큰에 없는 값 없음(읽은 CSS만 봤다)

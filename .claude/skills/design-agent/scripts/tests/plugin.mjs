@@ -45,7 +45,7 @@ export function checkPlugin(repo) {
     run('params.mjs', SEL, 0, 'window.__designCond');
     run('params.mjs', SEL, 0, 'window.__designCond', join(tmp, 'link'));
     run('css-support.mjs', ['--browsers', 'chrome=92', join(dir, 'scripts', 'fixtures', 'old-browser.scss')], 1, 'dvh·svh·lvh');
-    for (const [s, args] of [['check-screen.mjs', [page]], ['check-visual.mjs', [page]], ['compare-pages.mjs', [page, page]]]) {
+    for (const [s, args] of [['check-screen.mjs', [page]], ['check-visual.mjs', [page]], ['compare-pages.mjs', [page, page]], ['check-tokens.mjs', ['--tokens', join(dir, 'scripts', 'fixtures', 'tokens.css'), page]]]) {
       const out = run(s, args, 2, 'jsdom이 없어');
       if (out.trim().split('\n').length !== 1) problems.push(`${s}: jsdom이 없을 때 한 줄로 알리지 않는다\n${out.slice(0, 400)}`);
     }

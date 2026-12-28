@@ -1,0 +1,21 @@
+/* 시험용으로 지어낸 토큰. --old: #123123; 은 주석이라 토큰이 아니다 */
+:root {
+  --blue-600: #2563eb;
+  --color-primary: var(--blue-600);
+  --color-text: #1b1f24;
+  --color-surface: #ffffff;
+  --color-line: oklch(0.872 0.01 258.338);
+  --muted: 220 14% 46%;
+  --shadow-float: 0 8px 24px rgba(27, 31, 36, 0.16);
+  --font-size-md: 0.875rem;
+  --font-size-lg: 16px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: calc(var(--space-2) * 2);
+  --radius-md: 6px;
+  --radius-sm: calc(var(--radius-md) - 2px);
+  --control-height: 32px;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --color-surface: #101418; --color-text: #f0f3f6; }
+}

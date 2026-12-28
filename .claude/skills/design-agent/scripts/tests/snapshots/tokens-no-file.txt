@@ -1,0 +1,5 @@
+$ check-tokens.mjs --tokens scripts/fixtures/no-such.css scripts/fixtures/tokens-off.html
+[exit 2]
+
+[stderr]
+파일을 읽지 못해 재지 않았다: .claude/skills/design-agent/scripts/fixtures/no-such.css

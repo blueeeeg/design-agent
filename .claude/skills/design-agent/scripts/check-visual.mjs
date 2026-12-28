@@ -104,5 +104,5 @@ if (house.ask.length) {
   console.log('\n[정한 건지 확인] 서비스에서 일부러 정한 거면 그대로 두고, 아니면 고친다. 답은 design-rules.json에 적는다');
   for (const f of house.ask) console.log(`- ${ctx.houseName(f.topic)}${f.fail ? ` · ${ctx.FAILS[f.fail]}` : ''}: ${f.text}`);
 }
-if (house.skipped.length) console.log(`\n정해 둬서 뺀 것: ${house.skipped.join(', ')}. 정한 값과 맞는지는 아직 재지 않는다`);
+if (house.skipped.length) console.log(`\n정해 둬서 뺀 것: ${house.skipped.join(', ')}. 색·글자 크기·여백·모서리가 토큰과 맞는지는 check-tokens.mjs로 따로 잰다`);
 process.exit(house.main.some(f => f.level === '꼭') ? 1 : 0);

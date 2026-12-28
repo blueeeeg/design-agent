@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>대안을 둔 화면</title>
+<style>
+  /* .card:has(.done) 은 주석이라 세지 않는다 */
+  .page { height: 100vh; height: 100dvh; font-size: 16px; color: #222; color: oklch(30% 0 0); }
+  .row { display: flex; gap: 8px; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(100%, 640px); }
+  .note::before { content: ":has( { 100dvh"; quotes: "\"100dvh\"" "x"; }
+  @supports (height: 100dvh) { .side { height: 100dvh; } }
+  @media (min-width: 600px) { .row { padding: 12px; } }
+</style>
+</head>
+<body><main class="page"><h1>오늘 예약</h1><p>예약이 아직 없습니다.</p></main></body>
+</html>

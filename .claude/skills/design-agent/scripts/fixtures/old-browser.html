@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>옛 브라우저에서 안 되는 기능</title>
+<style>
+  :root { --brand: oklch(55% 0.15 250); }
+  .page { height: 100dvh; font-size: 16px; text-wrap: balance; }
+  .card:has(.done) { color: #333; }
+  .list { color: #222; & .row { padding: 8px; } }
+  @container (min-width: 400px) { .row { padding: 12px; } }
+</style>
+</head>
+<body><main class="page"><h1>오늘 예약</h1><div popover id="more">자세한 내용입니다.</div><p>예약이 아직 없습니다.</p></main></body>
+</html>

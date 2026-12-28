@@ -1,0 +1,5 @@
+$ css-support.mjs --browsers chrome=130,safari=18.2 scripts/fixtures/old-browser.html
+[exit 0]
+지원 브라우저: Chrome·안드로이드 웹뷰 130, Safari·iOS 18.2
+
+.claude/skills/design-agent/scripts/fixtures/old-browser.html: 걸린 것 없음(표에 있는 기능만 봤다)

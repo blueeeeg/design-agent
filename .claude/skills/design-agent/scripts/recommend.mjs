@@ -11,6 +11,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { paramsFor, PARAM } from './params.mjs';
+import { readBrowsers, browsersText, unsupported } from './css-support.mjs';
 import { motionTokens, motionSection, voiceSection } from '../../../../src/scripts/design-md-parts.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..');
@@ -98,10 +99,17 @@ const ROLES = {
   danger: '위험·오류', success: '성공', warning: '경고',
   font: '서체', radiusControl: '버튼·입력칸 모서리', radiusCard: '카드 모서리', shadowFloat: '띄운 층 그림자',
 };
+// 컴포넌트 대응표에 쓰는 흔한 이름. 여기 없는 열쇠도 적은 이름 그대로 쓴다
+const COMPONENTS = {
+  button: '버튼', iconButton: '아이콘 버튼', input: '입력칸', select: '고르기 칸', checkbox: '체크박스', radio: '라디오', switch: '스위치', tabs: '탭',
+  dialog: '대화상자', sheet: '아래 시트', menu: '메뉴', tooltip: '도움말 풍선', toast: '토스트', banner: '띠 알림', skeleton: '스켈레톤', spinner: '스피너',
+  progress: '진행 바', empty: '빈 화면', card: '카드', list: '목록', table: '표', badge: '배지', pagination: '쪽 넘기기', nav: '내비게이션',
+};
 const TOPICS = { accent: '강조색 쓰는 범위', palette: '색 팔레트', font: '서체', typescale: '글자 크기 단계', weight: '굵기', spacing: '여백 단계', radius: '모서리', shadow: '그림자', decor: '장식', copy: '글투', pattern: '패턴 방식' };
 if (RULES) {
   for (const k of Object.keys(RULES.roles || {})) if (!ROLES[k]) console.error(`roles에 모르는 역할: ${k}. 쓸 수 있는 것: ${Object.keys(ROLES).join(', ')}`);
   for (const k of Object.keys(RULES.values || {})) if (!PARAM[k]) console.error(`values에 모르는 값: ${k}. 쓸 수 있는 것: ${Object.keys(PARAM).join(', ')}`);
+  for (const [k, v] of Object.entries(RULES.components || {})) if (typeof v !== 'string' && !v?.use) console.error(`components.${k}에 use(컴포넌트 이름)가 없다. 표에서 뺀다`);
 }
 
 if (!args.includes('--design-md')) {
@@ -174,6 +182,27 @@ const guideLines = [G.always, G.exceptions, G.mistakes, G.choose].some(v => arr(
   ...(arr(G.choose).length ? ['### 비슷한 컴포넌트 고르기', ...arr(G.choose).map(x => (typeof x === 'string' ? `- ${x}` : `- ${x.between}: ${x.when}`))] : []),
   '',
 ] : [];
+// 환경 제약: 지원하는 가장 낮은 브라우저, 화면 크기, 그 밖의 제약. 못 쓰는 CSS는 css-support.mjs 표에서 뽑는다
+const C = RULES?.constraints || {};
+const { browsers, bad: badBrowsers } = readBrowsers(C.browsers);
+if (badBrowsers.length) { console.error(`constraints.browsers: ${badBrowsers.join(' / ')}`); process.exit(1); }
+const hasBrowsers = Object.keys(browsers).length > 0;
+const cantUse = unsupported(browsers).filter(x => !x.soft);
+const constraintLines = hasBrowsers || arr(C.screens).length || arr(C.notes).length ? [
+  '## 환경 제약 — 여기서 안 되면 다른 규칙을 지켜도 못 쓴다',
+  ...(hasBrowsers ? [`- 지원하는 가장 낮은 브라우저: ${browsersText(browsers)}${C.src ? ` (${C.src})` : ''}`] : []),
+  ...(arr(C.screens).length ? [`- 화면: ${C.screens.join(' / ')}`] : []),
+  ...arr(C.notes).map(t => `- ${t}`),
+  ...(cantUse.length ? ['- 대안 없이 쓰지 않는 기능:', ...cantUse.map(x => `  - ${x.name}: ${x.instead}`)] : []),
+  '',
+] : [];
+const compEntries = Object.entries(RULES?.components || {}).map(([k, v]) => [COMPONENTS[k] || k, typeof v === 'string' ? { use: v } : v]).filter(([, v]) => v?.use);
+const componentLines = compEntries.length ? [
+  '## 컴포넌트 대응표 — 있는 것은 새로 그리지 않는다',
+  '<!-- 여기 없으면 위치부터 찾아본다. 정말 없을 때만 새로 만들고 여기에 더한다 -->',
+  ...compEntries.map(([name, v]) => `- ${name}: ${v.use}${v.src ? ` (${v.src})` : ''}${v.note ? ` — ${v.note}` : ''}`),
+  '',
+] : [];
 const rules = { 제약: [], 관례: [], 예시: [] };
 const seen = new Set();
 VISIBLE.forEach(a => (picked[a.key].rules || []).forEach(r => { if (!seen.has(r.t)) { seen.add(r.t); rules[r.s].push(r); } }));
@@ -205,6 +234,7 @@ console.log([
   `- 내비게이션: ${picked.platform.nav}`,
   ...(picked.skill.confirm ? [`- 확인 단계: ${picked.skill.confirm}`] : []),
   '',
+  ...constraintLines,
   // 화면(plan.js)과 같은 말: 제약 → 꼭 지킬 것, 관례 → 보통 이렇게, 예시 → 참고
   '## 꼭 지킬 것 — 규격·접근성 기준이 있다', ...rules['제약'].map(line), '',
   '## 보통 이렇게 — 흔히 이렇게 한다. 이유가 있으면 바꿔도 된다', ...rules['관례'].map(line), '',
@@ -222,6 +252,7 @@ console.log([
     '<!-- 표에 없는 색·값을 새로 만들지 않는다. 필요하면 여기 먼저 더하고 알린다. 시스템을 못 읽었으면 비슷한 값으로 채우지 않고 비워 둔다 -->',
     ...roleLines, '',
   ] : []),
+  ...componentLines,
   ...guideLines,
   '## 패턴별 방식', ...comp, '',
   '## 디자인 시스템 기준',

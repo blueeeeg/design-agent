@@ -149,6 +149,14 @@
   - 남은 것: Apple HIG 권한(Privacy)·평가 쪽 본문(스크립트로 그려 못 읽음). 이유 설명 화면을 Apple이 어떻게 보는지 확인하지 못했다. 개인정보보호위원회 안내서 원문. 실제 서비스 화면으로 방식마다 예시 찾기(지금 그림은 지어낸 것)
   - 다시 볼 곳: https://www.krds.go.kr/html/site/global/global_summary.html , https://developer.android.com/training/permissions/requesting · 2026-11-12
 
+## 브라우저 지원
+
+- **MDN browser-compat-data** — https://github.com/mdn/browser-compat-data (npm `@mdn/browser-compat-data` 8.1.14, 2026-12-17 데이터) · 2026-12-28 · 데이터 파일을 받아 기능마다 처음 지원한 버전을 뽑음
+  - 정리: `.claude/skills/design-agent/scripts/css-support.mjs` `FEATURES`
+  - 가져온 것: CSS·HTML 기능 32가지의 Chrome·Safari·Firefox·삼성 인터넷 최소 버전
+  - 남은 것: 표에 없는 기능, 자바스크립트 API
+  - 다시 볼 곳: 저장소 릴리스 · 2026-12-28
+
 ## 후보
 
 2026-11-06 새로 찾기에서 나온 것. 원문(README·SKILL)을 읽었다. 「반영」은 같은 날 사용자가 골라 넣은 것, 「미룸」은 `HANDOFF.md` 다음 할 일 15번에 둔 것이다.

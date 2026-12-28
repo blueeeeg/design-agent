@@ -1,0 +1,6 @@
+$ check-screen.mjs scripts/fixtures/old-browser.html --rules scripts/fixtures/old-browser-rules.json
+[exit 1]
+검사: .claude/skills/design-agent/scripts/fixtures/old-browser.html · 서비스 규칙 있음
+해당하는 실패: 조건에 안 맞음 2 (이름 뜻과 고치는 순서: references/failures.md)
+- [꼭 고칠 것 · 조건에 안 맞음] 지원 브라우저에서 안 되는 기능: :has() 1곳 — Chrome·안드로이드 웹뷰 105부터 되는데 이 서비스는 92부터. 부모에 클래스를 붙인다. 예: .card:has(.done) / CSS 중첩 1곳 — Chrome·안드로이드 웹뷰 120부터 되는데 이 서비스는 92부터. 선택자를 풀어 쓰거나 빌드에서 푼다. 예: & .row / @container 1곳 — Chrome·안드로이드 웹뷰 105부터 되는데 이 서비스는 92부터. @media로 나눈다. 예: @container (min-width: 400px) / oklch()·oklab() 1곳 — Chrome·안드로이드 웹뷰 111부터 되는데 이 서비스는 92부터. hex 값을 앞줄에 둔다. 예: :root { --brand: oklch(55% 0.15 250) } / dvh·svh·lvh 1곳 — Chrome·안드로이드 웹뷰 108부터 되는데 이 서비스는 92부터. vh 값을 앞줄에 둔다. 예: .page { height: 100dvh } / popover 속성 1곳 — Chrome·안드로이드 웹뷰 114부터 되는데 이 서비스는 92부터. 여닫기를 스크립트로 만든다. 예: <div popover=
+- [확인 · 조건에 안 맞음] 지원 브라우저에서 빠지는 꾸밈: text-wrap: balance 1곳 — Chrome·안드로이드 웹뷰 114부터 되는데 이 서비스는 92부터. 두지 않아도 된다. 예: .page { text-wrap: balance }

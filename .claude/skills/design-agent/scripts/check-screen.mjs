@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { JSDOM, VirtualConsole } from 'jsdom';
 import { paramsFor } from './params.mjs';
+import { readBrowsers, findUnsupported, supportLine } from './css-support.mjs';
 
 const args = process.argv.slice(2);
 const file = args.find((a, i) => !a.startsWith('--') && !['--sel', '--action', '--rules', '--wait'].includes(args[i - 1]));
@@ -64,7 +65,7 @@ const badViewport = /user-scalable\s*=\s*(no|0)(\s|,|;|$)/i.test(viewport) || (N
 const zoomWhy = `viewport에 「${viewport.trim()}」. 글자가 작아 보이는 사람이 손가락으로 200%까지 키울 수 없다. user-scalable=no를 지우고 maximum-scale은 빼거나 2 이상으로 둔다(WCAG 2.2 1.4.4)`;
 // React·Vue 앱의 index.html은 빈 <div id="root">뿐이다. 여기에 「걸린 것 없음」이라고 하면 통과로 읽힌다(2026-11-02 실제 서비스 시험)
 if (!text(doc.body) && doc.querySelector('script[src], script[type="module"]')) {
-  console.log(`검사: ${file}\n화면이 JS로 그려지는 빈 껍데기라 검사할 것이 없다(통과가 아니다). 띄운 페이지를 브라우저에서 재거나(SKILL.md 7단계) 화면을 그리는 소스를 읽는다`);
+  console.log(`검사: ${file}\n화면이 JS로 그려지는 빈 껍데기라 검사할 것이 없다(통과가 아니다). 띄운 페이지를 브라우저에서 재거나(references/review.md 「재는 법」) 화면을 그리는 소스를 읽는다`);
   if (badViewport) console.log(`- [꼭 고칠 것] 확대 막기: ${zoomWhy}`);
   process.exit(badViewport ? 1 : 2);
 }
@@ -74,7 +75,7 @@ const found = [];
 // 서비스가 일부러 정했을 수 있는 항목(visual-audit.js HOUSE_TOPICS와 같은 주제 이름)
 const TOPIC = { '사진 목록에 스피너': 'pattern.loading', '굵은 글자가 너무 많음': 'weight', '보라·파랑 그라데이션': 'palette', 'Inter 한 가지 서체': 'font', '이모지 제목 표시': 'decor', '과장 문구': 'copy', '「A가 아니라 B」 문장': 'copy', '대시(—) 남발': 'copy', '말투가 섞임': 'copy' };
 // 실패 이름(references/failures.md, visual-audit.js FAILS)
-const FAIL = { '확대 막기': 'hard', '이름 없는 버튼': 'confusing', '기호만 있는 버튼': 'confusing', '처음 쓰는 사람에게 아이콘만 있는 버튼': 'confusing', '두 번 눌림 방지 없음': 'accident', '오류를 토스트로만 알림': 'accident', '위험 버튼에 첫 초점': 'accident', '사진 목록에 스피너': 'mismatch', '빈 화면 없음': 'missing', '같은 목록 안 항목 구조가 다름': 'uneven', '경계가 없는 띄운 층': 'confusing', '굵은 글자가 너무 많음': 'flat', '상태를 색만으로 표시': 'confusing', '보라·파랑 그라데이션': 'generic', 'Inter 한 가지 서체': 'generic', '이모지 제목 표시': 'generic', 'hover로만 보이는 것': 'confusing', '과장 문구': 'generic', '「A가 아니라 B」 문장': 'generic', '근거를 밝히지 않은 큰 숫자': 'generic', '대시(—) 남발': 'generic', '누를 곳이 작음': 'hard', '번호가 두 번 붙음': 'confusing', '브라우저 기본 확인창': 'confusing', '대화상자 버튼이 「확인·예」': 'confusing', '「정말 ~하시겠어요?」 제목': 'confusing', '입력이 맞을 때까지 제출 잠금': 'confusing', '저절로 움직이는데 멈춤 없음': 'hard', '끌기로만 하는 동작': 'hard', '키보드로 못 누르는 곳': 'hard', '꺼진 이유가 title에만 있음': 'confusing', '말투가 섞임': 'confusing', 'placeholder만 있는 입력': 'confusing', '미리 체크된 동의': 'deceive', '붙여넣기 막기': 'hard', '한글 조합 중 Enter로 보냄': 'accident', '인증번호 칸 설정 빠짐': 'hard', '소리 나는 자동 재생': 'hard', '처음부터 열린 창': 'interrupt', '링크가 아닌 이동': 'confusing' };
+const FAIL = { '지원 브라우저에서 안 되는 기능': 'mismatch', '지원 브라우저에서 빠지는 꾸밈': 'mismatch', '확대 막기': 'hard', '이름 없는 버튼': 'confusing', '기호만 있는 버튼': 'confusing', '처음 쓰는 사람에게 아이콘만 있는 버튼': 'confusing', '두 번 눌림 방지 없음': 'accident', '오류를 토스트로만 알림': 'accident', '위험 버튼에 첫 초점': 'accident', '사진 목록에 스피너': 'mismatch', '빈 화면 없음': 'missing', '같은 목록 안 항목 구조가 다름': 'uneven', '경계가 없는 띄운 층': 'confusing', '굵은 글자가 너무 많음': 'flat', '상태를 색만으로 표시': 'confusing', '보라·파랑 그라데이션': 'generic', 'Inter 한 가지 서체': 'generic', '이모지 제목 표시': 'generic', 'hover로만 보이는 것': 'confusing', '과장 문구': 'generic', '「A가 아니라 B」 문장': 'generic', '근거를 밝히지 않은 큰 숫자': 'generic', '대시(—) 남발': 'generic', '누를 곳이 작음': 'hard', '번호가 두 번 붙음': 'confusing', '브라우저 기본 확인창': 'confusing', '대화상자 버튼이 「확인·예」': 'confusing', '「정말 ~하시겠어요?」 제목': 'confusing', '입력이 맞을 때까지 제출 잠금': 'confusing', '저절로 움직이는데 멈춤 없음': 'hard', '끌기로만 하는 동작': 'hard', '키보드로 못 누르는 곳': 'hard', '꺼진 이유가 title에만 있음': 'confusing', '말투가 섞임': 'confusing', 'placeholder만 있는 입력': 'confusing', '미리 체크된 동의': 'deceive', '붙여넣기 막기': 'hard', '한글 조합 중 Enter로 보냄': 'accident', '인증번호 칸 설정 빠짐': 'hard', '소리 나는 자동 재생': 'hard', '처음부터 열린 창': 'interrupt', '링크가 아닌 이동': 'confusing' };
 const add = (level, rule, why, els = []) => found.push({ level, rule, why, at: els.slice(0, 3).map(where), fail: FAIL[rule], ...(TOPIC[rule] && { topic: TOPIC[rule] }) });
 
 if (badViewport) add('꼭', '확대 막기', zoomWhy, [doc.querySelector('meta[name="viewport"]')]);
@@ -334,6 +335,18 @@ if (fakeLinks.length) add('권장', '링크가 아닌 이동', `${fakeLinks.leng
 const minTouch = sel.platform ? paramsFor(sel).params.targetMin : 44;
 const small = [...css.matchAll(/([^{}]*(?:button|btn|\.icon)[^{}]*)\{[^}]*?(?:^|;|\s)(?:min-)?height\s*:\s*(\d+)px/gi)].filter(m => Number(m[2]) < minTouch);
 if (small.length) add('꼭', '누를 곳이 작음', `CSS에 ${small.map(m => `${m[1].trim().slice(0, 30)} ${m[2]}px`).slice(0, 3).join(', ')}. 이 조건의 최소는 ${minTouch}px`);
+
+// 12. 서비스가 지원하는 가장 낮은 브라우저에서 안 되는 기능(design-rules.json constraints.browsers)
+if (rules?.constraints?.browsers) {
+  const { browsers, bad } = readBrowsers(rules.constraints.browsers);
+  if (bad.length) { console.error(`constraints.browsers: ${bad.join(' / ')}`); process.exit(2); }
+  const page = doc.documentElement.cloneNode(true); page.querySelectorAll('style, script').forEach(x => x.remove());
+  const missing = findUnsupported({ css, html: page.outerHTML }, browsers);
+  for (const [soft, level, rule] of [[false, '꼭', '지원 브라우저에서 안 되는 기능'], [true, '확인', '지원 브라우저에서 빠지는 꾸밈']]) {
+    const hit = missing.filter(x => x.soft === soft);
+    if (hit.length) add(level, rule, hit.map(x => supportLine(x, browsers)).join(' / '));
+  }
+}
 
 const order = { 꼭: 0, 권장: 1, 확인: 2 };
 found.sort((a, b) => order[a.level] - order[b.level]);

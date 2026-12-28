@@ -1,0 +1,5 @@
+$ css-support.mjs --browsers opera=80 scripts/fixtures/old-browser.html
+[exit 2]
+
+[stderr]
+모르는 브라우저 opera(쓸 수 있는 것: chrome, safari, firefox, samsung, webview, android, ios)

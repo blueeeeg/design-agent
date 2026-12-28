@@ -1,0 +1,5 @@
+{
+  "_about": "시험용. 옛 웹뷰를 지원하는 서비스",
+  "constraints": { "browsers": { "webview": 92 }, "screens": ["1280×800 가로"], "notes": ["화면을 켠 채로 하루 종일 쓴다"], "src": "시험용" },
+  "components": { "dialog": { "use": "ConfirmDialog", "src": "src/ConfirmDialog.vue", "note": "되돌릴 수 없는 작업 확인에만" }, "toast": "AppToast", "seatMap": "SeatMap", "sheet": { "src": "이름이 빠짐" } }
+}

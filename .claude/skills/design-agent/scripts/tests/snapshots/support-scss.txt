@@ -1,0 +1,6 @@
+$ css-support.mjs --browsers chrome=92 scripts/fixtures/old-browser.scss
+[exit 1]
+지원 브라우저: Chrome·안드로이드 웹뷰 92
+
+.claude/skills/design-agent/scripts/fixtures/old-browser.scss
+- [꼭 고칠 것] dvh·svh·lvh 1곳 — Chrome·안드로이드 웹뷰 108부터 되는데 이 서비스는 92부터. vh 값을 앞줄에 둔다. 예: .row { height: 100dvh }

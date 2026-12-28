@@ -414,6 +414,13 @@
     { "name": "recommend-bad-pattern", "run": ["recommend.mjs", "--sel", "platform=mobile,skill=daily,device=personal,content=photo", "--patterns", "nothing"], "exit": 1, "has": ["없는 패턴 id"] },
 
     { "name": "component-bottom-sheet", "run": ["component.mjs", "바텀시트"], "exit": 0, "has": ["바텀 시트", "giting.kr/menu/ui-menu/bottom-sheet"] },
-    { "name": "component-none", "run": ["component.mjs", "없는컴포넌트이름"], "exit": 0, "has": ["찾은 컴포넌트가 없습니다"] }
+    { "name": "component-none", "run": ["component.mjs", "없는컴포넌트이름"], "exit": 0, "has": ["찾은 컴포넌트가 없습니다"] },
+    {"name": "screen-old-browser", "why": "지원 브라우저에서 안 되는 기능은 「꼭」, 없어도 쓸 수 있는 꾸밈은 「확인」", "run": ["check-screen.mjs", "scripts/fixtures/old-browser.html", "--rules", "scripts/fixtures/old-browser-rules.json"], "exit": 1, "has": ["지원 브라우저에서 안 되는 기능", ":has() 1곳", "oklch()·oklab() 1곳", "dvh·svh·lvh 1곳", "CSS 중첩 1곳", "@container 1곳", "popover 속성 1곳", "지원 브라우저에서 빠지는 꾸밈", "text-wrap: balance 1곳"]},
+    {"name": "screen-old-browser-ok", "why": "앞줄 대안·@supports·주석·따옴표 안 글·minmax()는 잡지 않는다", "run": ["check-screen.mjs", "scripts/fixtures/old-browser-ok.html", "--rules", "scripts/fixtures/old-browser-rules.json"], "exit": 0, "has": ["걸린 것 없음"], "not": ["지원 브라우저에서"]},
+    {"name": "screen-old-browser-no-rules", "why": "지원 브라우저를 모르면 짐작해서 잡지 않는다", "run": ["check-screen.mjs", "scripts/fixtures/old-browser.html"], "exit": 0, "not": ["지원 브라우저에서"]},
+    {"name": "support-scss", "why": "SCSS 중첩은 빌드가 풀어 주므로 잡지 않고, dvh는 잡는다", "run": ["css-support.mjs", "--browsers", "chrome=92", "scripts/fixtures/old-browser.scss"], "exit": 1, "has": ["dvh·svh·lvh 1곳"], "not": ["CSS 중첩"]},
+    {"name": "support-new-browser", "why": "지원하는 버전이면 걸리지 않는다", "run": ["css-support.mjs", "--browsers", "chrome=130,safari=18.2", "scripts/fixtures/old-browser.html"], "exit": 0, "has": ["걸린 것 없음"]},
+    {"name": "support-unknown-browser", "why": "모르는 브라우저를 조용히 넘기면 통과로 읽힌다", "run": ["css-support.mjs", "--browsers", "opera=80", "scripts/fixtures/old-browser.html"], "exit": 2, "has": ["모르는 브라우저 opera"]},
+    {"name": "recommend-design-md-constraints", "why": "환경 제약과 컴포넌트 대응표가 DESIGN.md에 옮겨진다", "run": ["recommend.mjs", "--sel", "platform=tablet,skill=daily,device=shared,content=numbers", "--action", "irreversible", "--design-md", "--rules", "scripts/fixtures/old-browser-rules.json"], "exit": 0, "has": ["## 환경 제약", "안드로이드 웹뷰 92", "dvh·svh·lvh: vh 값을", "## 컴포넌트 대응표", "- 대화상자: ConfirmDialog (src/ConfirmDialog.vue)", "- 토스트: AppToast", "- seatMap: SeatMap", "components.sheet에 use"], "not": ["- 아래 시트:"]}
   ]
 }

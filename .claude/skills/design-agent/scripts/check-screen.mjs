@@ -333,7 +333,13 @@ if (fakeLinks.length) add('권장', '링크가 아닌 이동', `${fakeLinks.leng
 // 11. 누를 곳 크기(CSS에 적힌 값만)
 // 조건의 최소 누를 곳(params.mjs, recommend.mjs DESIGN.md와 같은 값). 플랫폼을 안 주면 모바일 기준 44px
 const minTouch = sel.platform ? paramsFor(sel).params.targetMin : 44;
-const small = [...css.matchAll(/([^{}]*(?:button|btn|\.icon)[^{}]*)\{[^}]*?(?:^|;|\s)(?:min-)?height\s*:\s*(\d+)px/gi)].filter(m => Number(m[2]) < minTouch);
+// 같은 선택자를 나중에 덮어쓰면 마지막 값을, height와 min-height가 같이 있으면 큰 값을 본다. 미디어 쿼리 안의 값은 따로 가리지 않는다
+const touchH = new Map();
+for (const [, sel, body] of css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]*(?:button|btn|\.icon)[^{}]*)\{([^{}]*)\}/gi)) {
+  const key = sel.trim().replace(/\s+/g, ' ');
+  for (const [, min, v] of body.matchAll(/(?:^|[;\s])(min-)?height\s*:\s*(\d+)px/gi)) touchH.set(key, { ...touchH.get(key), [min ? 'min' : 'h']: Number(v) });
+}
+const small = [...touchH].map(([key, { h = 0, min = 0 }]) => ['', key, Math.max(h, min)]).filter(m => m[2] < minTouch);
 if (small.length) add('꼭', '누를 곳이 작음', `CSS에 ${small.map(m => `${m[1].trim().slice(0, 30)} ${m[2]}px`).slice(0, 3).join(', ')}. 이 조건의 최소는 ${minTouch}px`);
 
 // 12. 서비스가 지원하는 가장 낮은 브라우저에서 안 되는 기능(design-rules.json constraints.browsers)

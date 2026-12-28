@@ -85,9 +85,10 @@ console.log('조합', n, '× 패턴', patternCount, '| errors', errors.length ? 
 
 // ---------- 3. UX 기준 ----------
 const uxErrors = [];
-const { expected, DOC } = await import('./ux-doc.mjs');
+const { expected, DOC, expectedBuild, BUILD_DOC } = await import('./ux-doc.mjs');
 const UX = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'ux.json'), 'utf8'));
 if (fs.readFileSync(DOC, 'utf8') !== expected()) uxErrors.push('ux-basics.md가 data/ux.json에서 만든 것과 다르다. 규칙은 data/ux.json에서 고치고 node tools/ux-doc.mjs를 돌린다');
+if (!fs.existsSync(BUILD_DOC) || fs.readFileSync(BUILD_DOC, 'utf8') !== expectedBuild()) uxErrors.push('ux-basics의 짧은 판 ux-build.md가 data/ux.json에서 만든 것과 다르다. node tools/ux-doc.mjs를 돌린다');
 const { files: demoFiles, OUT: DEMO_DIR } = await import('./ux-demos.mjs');
 const want = demoFiles();
 const have = fs.readdirSync(DEMO_DIR).filter(f => f.endsWith('.html'));

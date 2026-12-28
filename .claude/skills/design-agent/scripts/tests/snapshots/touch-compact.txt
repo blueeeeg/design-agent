@@ -1,0 +1,5 @@
+$ check-screen.mjs scripts/fixtures/touch-compact.html
+[exit 1]
+검사: .claude/skills/design-agent/scripts/fixtures/touch-compact.html
+해당하는 실패: 읽기·누르기 어려움 1 (이름 뜻과 고치는 순서: references/failures.md)
+- [꼭 고칠 것 · 읽기·누르기 어려움] 누를 곳이 작음: CSS에 .bar button 34px. 이 조건의 최소는 44px

@@ -7,7 +7,7 @@ description: 만들 서비스의 조건(플랫폼·쓰는 빈도·기기·콘텐
 
 AI가 화면을 만들면 어디서나 같은 기본값(가운데 스피너, 확인창, 보라색 그라데이션)이 나온다. 같은 「로딩」이라도 처음 쓰는 사람이 공용 태블릿에서 보는 화면과, 매일 쓰는 직원이 데스크톱에서 보는 화면은 답이 다르다. 이 스킬은 그 차이를 사용자와 함께 정한다. 사용자가 고르고, 너는 근거를 보여 준다.
 
-이 저장소(ui-pattern-catalog)의 데이터를 쓴다. 저장소 밖에서 쓰면 `data/`가 없으니, 사용자에게 저장소에서 실행해 달라고 말한다.
+**경로**: `<스킬>`은 이 파일이 있는 폴더 `${CLAUDE_SKILL_DIR}`이다. `references/`·`scripts/`·`examples/`·`data/`로 시작하는 경로도 그 아래다(references 문서도 같다). 스크립트는 폴더를 옮기지 않고 `node "<스킬>/scripts/…"`를 절대 경로로 바꿔 실행한다. 플러그인으로 깔아 다른 저장소에서 쓸 때는 카탈로그 페이지(`/elements/…`, `/plan/`, `/systems/`)와 `refs-private/`가 없으니 안내하지 않고 giting.kr 데모 링크만 쓴다.
 
 ## 어느 길인지 먼저 고른다
 
@@ -47,7 +47,7 @@ AI가 화면을 만들면 어디서나 같은 기본값(가운데 스피너, 확
 - 화면에 주로 무엇이 나오나요? 사진 중심 / 표·숫자 중심 / 글 중심
 - 잘못 누르면 얼마나 큰일인가요? 다시 하면 그만인 작업(좋아요, 저장) / 두 번 되면 안 되는 작업(주문, 결제) / 되돌릴 수 없는 작업(송금, 영구 삭제) — 확인 단계, 버튼 잠금, 완료 알림이 바뀐다
 
-같이 묻는다: **바탕으로 쓰는 디자인 시스템이나 정해 둔 디자인 규칙이 있나요? 있으면 어디 있나요?** (Ant Design, Material, 당근 SEED처럼 이미 쓰는 것, 사내 디자인 시스템, 브랜드 가이드). 사내 규칙이 있으면 만들 때는 `references/on-system.md`, 리뷰하거나 고칠 때는 `references/house-rules.md`대로 한다. 있으면 고른 방식을 그 시스템의 컴포넌트로 만들어야 하니 꼭 알아야 한다. 없으면 정하지 않아도 되고, 원하면 `node .claude/skills/design-agent/scripts/recommend.mjs --list` 끝의 디자인 시스템 목록에서 「이럴 때 참고」가 맞는 것을 권한다(예: 한국 모바일 앱이면 당근 SEED, 관리자 화면이면 Ant Design, 일반 시민이 쓰는 신청 흐름이면 GOV.UK). 이미 있는 React·Tailwind 앱이나 Lovable·v0·Bolt로 만든 앱은 대개 shadcn/ui다(`components/ui/` 폴더, `components.json`). 묻기 전에 코드에서 먼저 찾는다(`design-rules.json`, 토큰 파일, `components/` 폴더, DESIGN.md). 찾은 것은 묻지 않는다. 바탕 시스템에 llms.txt나 MCP가 있으면(SEED, Ant, Carbon, shadcn 등) 그 컴포넌트 기준을 읽어 쓸 수 있다.
+같이 묻는다: **바탕으로 쓰는 디자인 시스템이나 정해 둔 디자인 규칙이 있나요? 있으면 어디 있나요?** (Ant Design, Material, 당근 SEED처럼 이미 쓰는 것, 사내 디자인 시스템, 브랜드 가이드). 사내 규칙이 있으면 만들 때는 `references/on-system.md`, 리뷰하거나 고칠 때는 `references/house-rules.md`대로 한다. 있으면 고른 방식을 그 시스템의 컴포넌트로 만들어야 하니 꼭 알아야 한다. 없으면 정하지 않아도 되고, 원하면 `node <스킬>/scripts/recommend.mjs --list` 끝의 디자인 시스템 목록에서 「이럴 때 참고」가 맞는 것을 권한다(예: 한국 모바일 앱이면 당근 SEED, 관리자 화면이면 Ant Design, 일반 시민이 쓰는 신청 흐름이면 GOV.UK). 이미 있는 React·Tailwind 앱이나 Lovable·v0·Bolt로 만든 앱은 대개 shadcn/ui다(`components/ui/` 폴더, `components.json`). 묻기 전에 코드에서 먼저 찾는다(`design-rules.json`, 토큰 파일, `components/` 폴더, DESIGN.md). 찾은 것은 묻지 않는다. 바탕 시스템에 llms.txt나 MCP가 있으면(SEED, Ant, Carbon, shadcn 등) 그 컴포넌트 기준을 읽어 쓸 수 있다.
 
 물을 때는 짐작한 답을 함께 보여 줘서 「맞아」 한마디로 끝날 수 있게 한다. 예: 「모바일, 가끔 쓰는 내 기기, 사진 중심, 결제가 있는 쇼핑몰로 보고 진행할게요. 다르면 알려 주세요.」
 
@@ -57,10 +57,8 @@ AI가 화면을 만들면 어디서나 같은 기본값(가운데 스피너, 확
 
 ### 3. 추천을 계산한다
 
-저장소 맨 위에서 실행한다.
-
 ```
-node .claude/skills/design-agent/scripts/recommend.mjs --sel platform=mobile,skill=occasional,device=personal,content=photo --action once --patterns nav,search,category,cartPlace
+node <스킬>/scripts/recommend.mjs --sel platform=mobile,skill=occasional,device=personal,content=photo --action once --patterns nav,search,category,cartPlace
 ```
 
 방식마다 점수, 맞는 근거(+), 걸리는 근거(-), giting.kr 데모 링크가 나온다. 근거의 강도는 제약(출처가 있는 기준, 100점) > 관례(3점) > 예시(1점)다. 사용자에게는 이 낱말 대신 「꼭 지킬 것 / 보통 이렇게 / 참고」라고 말하고, 점수 숫자는 보이지 않는다. 계산을 머리로 하지 말고 이 스크립트 결과를 쓴다. 카탈로그 화면과 같은 계산이라서, 사용자가 카탈로그에서 본 추천과 어긋나지 않는다.
@@ -85,7 +83,7 @@ node .claude/skills/design-agent/scripts/recommend.mjs --sel platform=mobile,ski
 - 점수는 다섯 조건만 본다. 선택지 개수, 분류 개수, 기다리는 시간, 바로 적용인지처럼 축에 없는 사실로 답이 바뀌는 패턴이 있다. `references/extra-questions.md`를 보고 그 패턴을 물을 때 같이 묻고, 점수 추천을 고쳤으면 이유를 말한다
 - 화면을 여는 로딩, 목록처럼 사용자 동작이 아닌 패턴은 `--action none`으로 따로 계산한다
 - **불러오는 동안**을 물을 때는 「보통 얼마나 기다리나요?」를 같이 묻는다. 디자인 시스템들이 가장 많이 쓰는 기준이 기다리는 시간인데(1초 미만은 표시 안 함, 몇 초면 스피너·스켈레톤, 길면 진행 바와 안내, 아주 길면 뒤에서 처리), 우리 조건 축에는 없어서 대화로 채운다
-- 사용자가 컴포넌트 이름을 모르면(「바텀시트가 뭐야?」) `node .claude/skills/design-agent/scripts/component.mjs 바텀시트`로 찾아 쉬운 말과 데모 링크로 답한다
+- 사용자가 컴포넌트 이름을 모르면(「바텀시트가 뭐야?」) `node <스킬>/scripts/component.mjs 바텀시트`로 찾아 쉬운 말과 데모 링크로 답한다
 - 말로 고르기 어려워하거나 이미 화면이 있으면, 두세 방식을 그 화면에 바꿔 끼워 보여 준다(`?__method=`, `references/try-pages.md` 「방식 끼워 보기」). 추천 표시는 그대로 붙인다
 
 ### 5. 결과를 만든다

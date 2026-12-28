@@ -5,7 +5,7 @@
 // 빌드가 옛 브라우저용으로 바꿔 주면(Autoprefixer, Lightning CSS, Sass) 소스가 아니라 빌드한 CSS를 넣는다
 // check-screen.mjs(--rules)와 recommend.mjs(--design-md --rules)가 같은 표를 쓴다
 // 한계: 여기 적은 기능만 본다. 자바스크립트 API, 클래스 이름으로만 쓰는 Tailwind 소스, 다른 규칙에 따로 둔 대안은 못 본다
-import { readFileSync } from 'node:fs';
+import { readFileSync, realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 // 처음 지원한 버전. MDN browser-compat-data 8.1.14(2026-12-17)에서 확인. 일부만 되던 버전은 빼고, 데스크톱과 휴대폰이 다르면 늦은 쪽이다
@@ -128,7 +128,7 @@ export function splitSource(file, text) {
   return [...parts, { html: text.replace(/<(style|script)\b[\s\S]*?<\/\1>/gi, '').replace(/<!--[\s\S]*?-->/g, '') }];
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+if (process.argv[1] && fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) { // ~/.claude가 링크여도 돌게
   const args = process.argv.slice(2);
   const arg = n => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : null; };
   const files = args.filter((a, i) => !a.startsWith('--') && !['--rules', '--browsers'].includes(args[i - 1]));

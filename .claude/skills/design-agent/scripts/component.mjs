@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..');
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..'); // 스킬 폴더. data/는 저장소 맨 위 data/로 가는 링크이고 플러그인으로 깔면 내용이 복사된다
 const MENUS = { 'ui-menu': '웹 컴포넌트', 'app-menu': '앱 컴포넌트', 'landing-menu': '랜딩 섹션' };
 const q = process.argv.slice(2).join(' ').toLowerCase().replace(/\s+/g, '');
 if (!q) { console.error('찾을 말을 넣어 주세요. 예: node component.mjs 바텀시트'); process.exit(1); }

@@ -12,7 +12,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { JSDOM } from 'jsdom';
+import { loadJsdom } from './load-jsdom.mjs';
 import { condFor } from './params.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -35,6 +35,7 @@ if (val('--from-json')) {
 } else {
   if (!file) { console.error('검사할 HTML 파일을 넣어 주세요. 예: node check-visual.mjs page.html'); process.exit(1); }
   let html = readFileSync(file, 'utf8');
+  const { JSDOM } = await loadJsdom();
   // 같은 폴더의 <link rel=stylesheet>를 <style>로 끼워 넣는다(외부 주소는 건너뛴다)
   html = html.replace(/<link[^>]+rel=["']?stylesheet["']?[^>]*>/gi, tag => {
     const href = (tag.match(/href=["']([^"']+)["']/) || [])[1];

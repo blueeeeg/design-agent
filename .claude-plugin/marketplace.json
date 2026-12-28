@@ -1,0 +1,15 @@
+{
+  "name": "blueeeeg",
+  "description": "서비스 조건에 맞는 UI 방식을 고르고 화면을 만들고 검사하는 스킬",
+  "owner": { "name": "blueeeeg", "url": "https://github.com/blueeeeg" },
+  "plugins": [
+    {
+      "name": "design-agent",
+      "source": "./.claude/skills/design-agent",
+      "description": "서비스 조건을 묻고 로딩·삭제·장바구니 같은 UI 패턴마다 방식을 추천해 DESIGN.md를 쓰거나 화면을 만들고, 만든 화면의 색·글자·여백을 잰다",
+      "author": { "name": "blueeeeg" },
+      "homepage": "https://github.com/blueeeeg/design-agent",
+      "repository": "https://github.com/blueeeeg/design-agent"
+    }
+  ]
+}

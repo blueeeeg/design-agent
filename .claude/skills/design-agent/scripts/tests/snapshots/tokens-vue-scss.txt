@@ -1,0 +1,15 @@
+$ check-tokens.mjs --tokens scripts/fixtures/tokens-nested.json scripts/fixtures/tokens-off.vue
+[exit 1]
+토큰 대조: .claude/skills/design-agent/scripts/fixtures/tokens-off.vue
+읽은 토큰(.claude/skills/design-agent/scripts/fixtures/tokens-nested.json): 색 5개 · 글자 크기 2개 · 여백 2개 · 모서리 1개
+
+[고치기 권함] 토큰과 비슷하지만 다른 색 1가지 1곳. 잘못 옮겨 적었을 수 있다. 토큰으로 바꾼다
+- #2a5fe0 · 1곳 · tokens-off.vue &:hover { background } · 가장 가까운 토큰 colors.primary #2563eb
+
+[고치기 권함] 토큰에 없는 글자 크기 1가지 1곳
+- 0.8125rem · 1곳 · tokens-off.vue .name { font-size } · 가장 가까운 토큰 fontSize.md 14px
+
+[고치기 권함] 토큰에 없는 여백 1가지 1곳
+- 7px · 1곳 · tokens-off.vue <b style> { padding } · 가장 가까운 토큰 spacing.sm 8px
+
+토큰에 없는 값 3가지 3곳

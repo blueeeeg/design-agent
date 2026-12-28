@@ -1,0 +1,11 @@
+$ check-tokens.mjs --tokens scripts/fixtures/tokens-nested.json scripts/fixtures/tokens-on.html
+[exit 2]
+토큰 대조: .claude/skills/design-agent/scripts/fixtures/tokens-on.html
+읽은 토큰(.claude/skills/design-agent/scripts/fixtures/tokens-nested.json): 색 5개 · 글자 크기 2개 · 여백 2개 · 모서리 1개
+
+[확인] 토큰과 값이 같은데 직접 쓴 값 2가지 3곳. 토큰이 바뀌면 따라가지 못한다. 변수로 바꾼다
+- #101418 · 2곳 · tokens-on.html :root[data-theme="dark"] { --color-surface }, tokens-on.html .card { background } · 같은 토큰 colors.dark.surface #101418
+- rgb(240, 243, 246) · 1곳 · tokens-on.html .card { color } · 같은 토큰 colors.dark.text #f0f3f6
+
+읽지 않은 CSS: tokens.css. 검사할 파일에 같이 넣는다
+다 재지 못했다(통과가 아니다)

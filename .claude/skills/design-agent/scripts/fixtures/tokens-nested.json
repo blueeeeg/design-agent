@@ -1,0 +1,1 @@
+{ "colors": { "light": { "surface": "#fff", "text": "#1b1f24" }, "dark": { "surface": "#101418", "text": "#f0f3f6" }, "primary": "#2563eb" }, "spacing": { "sm": 8, "md": 12 }, "fontSize": { "md": 14, "lg": 16 }, "borderRadius": { "md": 6 } }

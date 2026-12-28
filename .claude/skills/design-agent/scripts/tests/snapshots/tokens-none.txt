@@ -1,0 +1,8 @@
+$ check-tokens.mjs --tokens scripts/fixtures/good.html scripts/fixtures/tokens-off.vue
+[exit 2]
+토큰 대조: .claude/skills/design-agent/scripts/fixtures/tokens-off.vue
+읽은 토큰(.claude/skills/design-agent/scripts/fixtures/good.html): 색 0개 · 글자 크기 0개 · 여백 0개 · 모서리 0개
+토큰을 찾지 못한 파일: .claude/skills/design-agent/scripts/fixtures/good.html
+
+견줄 토큰이 없어 재지 않음: 색(직접 쓴 값 1곳), 글자 크기(직접 쓴 값 1곳), 여백(직접 쓴 값 1곳), 모서리(직접 쓴 값 0곳)
+다 재지 못했다(통과가 아니다)

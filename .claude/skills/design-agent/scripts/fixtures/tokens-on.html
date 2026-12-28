@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>토큰만 쓴 화면</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  /* 예전 색 .old { color: #123456; padding: 13px } */
+  :root[data-theme="dark"] { --color-surface: #101418; }
+  * { margin: 0; padding: 0; }
+  html { font-size: 100%; }
+  body { font: 400 var(--font-size-md)/1.5 sans-serif; color: var(--color-text); background: var(--color-surface); }
+  .card { width: 317px; padding: calc(var(--space-2) * 3) var(--space-4); margin: 0 auto; gap: 100%; border: 1px solid var(--color-line); border-radius: var(--radius-md, 7px); box-shadow: var(--shadow-float); }
+  .card::before { content: "#ff0000; padding: 13px"; color: currentColor; background: transparent; }
+  .chip { border-radius: 9999px; background: color-mix(in srgb, var(--color-primary) 13%, transparent); color: hsl(var(--muted)); }
+  .dot { border-radius: 50%; border-color: inherit; background: url("data:image/svg+xml,%3Csvg fill='%23abc123'/%3E"); }
+  .sr { margin: -1px; padding: 0; }
+  @media (prefers-color-scheme: dark) { .card { background: #101418; color: rgb(240, 243, 246); } }
+</style>
+</head>
+<body>
+  <!-- <p style="color: #abcdef">지운 글</p> -->
+  <div class="card"><p style="color: var(--color-text)">주문 색 코드 #a1b2c3</p><span class="chip">새 상품</span></div>
+</body>
+</html>

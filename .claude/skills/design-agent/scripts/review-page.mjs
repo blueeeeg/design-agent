@@ -104,25 +104,33 @@ const byLevel = ['꼭', '권장', '확인'].map(lv => {
     </section>`;
 }).join('');
 
-// 디자인 원본과 견주기(references/compare-design.md): 화면 짝과 인터랙션 목록. 다름 → 못 봄 → 맞음 순서로 놓는다
-const VERDICTS = ['다름', '못 봄', '맞음'];
-const screens = R.screens || [], acts = R.interactions || [];
-const byVerdict = (items, render) => ['', ...VERDICTS].map(v => {
+// 디자인 원본과 견주기(references/compare-design.md): 화면 짝, 인터랙션, 바꿔 본 것. 다름 → 못 봄 → 원본 없음 → 맞음 순서로 놓는다
+const VERDICTS = ['다름', '못 봄', '원본 없음', '맞음'];
+const screens = R.screens || [], acts = R.interactions || [], conds = R.conditions || [];
+// 설정을 바꿔 볼 때 보는 셋. 하나라도 비면 안 본 것이다. 새로고침 뒤만 보면 열린 창이 남는 일을 놓친다(2026-12-29)
+const PHASES = [['open', '열어 둔 채'], ['reload', '새로고침한 뒤'], ['restored', '되돌린 뒤']];
+// 같은 부품 하나가 달라도 나오는 화면이 다 「다름」이 된다. 화면 수와 원인 수를 따로 센다
+const causeCount = new Set(screens.filter(s => s.verdict === '다름').flatMap(s => s.causes || [])).size;
+const byVerdict = (items, render, extra = {}) => ['', ...VERDICTS].map(v => {
   const its = items.filter(x => (VERDICTS.includes(x.verdict) ? x.verdict : '') === v);
   if (!its.length) return '';
   const inner = render(its);
-  const name = `${v || '판정 없음'} ${its.length}`;
+  const name = `${v || '판정 없음'} ${its.length}${extra[v] || ''}`;
   return v === '맞음' ? `<details><summary>${name} · 펼쳐 보기</summary><div class="fold">${inner}</div></details>` : `<h3>${name}</h3>${inner}`;
 }).join('');
 const screenHtml = byVerdict(screens, its => its.map(s => `
     <article class="fix">
       <h4 class="screen">${inline(s.name)}</h4>
       ${s.state ? `<p>${inline(s.state)}</p>` : ''}
-      ${s.design || s.built ? pair(s.design, s.built, '디자인 원본', '만든 화면', s.name) : ''}
+      ${s.verdict === '원본 없음' && s.built ? `<figure>${img(s.built, `${s.name} 만든 화면`)}<figcaption>만든 화면</figcaption></figure>` : s.design || s.built ? pair(s.design, s.built, '디자인 원본', '만든 화면', s.name) : ''}
+      ${s.causes?.length ? `<p>원인: ${s.causes.map(inline).join(', ')}</p>` : ''}
       ${s.note ? `<div class="body">${rich(s.note)}</div>` : ''}
       ${s.checked ? `<p>거른 것: ${inline(s.checked)}</p>` : ''}
-    </article>`).join(''));
+    </article>`).join(''), causeCount ? { '다름': ` (원인 ${causeCount})` } : {});
 const actHtml = byVerdict(acts, its => `<ul class="patterns">${its.map(a => `<li><strong>${inline(a.what)}</strong><dl><dt>기대</dt><dd>${inline(a.expected)}</dd><dt>실제</dt><dd>${inline(a.actual)}</dd>${a.checked ? `<dt>거름</dt><dd>${inline(a.checked)}</dd>` : ''}</dl></li>`).join('')}</ul>`);
+// 바꿔 본 것은 셋 가운데 가장 나쁜 판정으로 묶는다
+const condVerdict = c => PHASES.some(([k]) => !VERDICTS.includes(c[k]?.verdict)) ? '' : VERDICTS.find(v => PHASES.some(([k]) => c[k].verdict === v));
+const condHtml = byVerdict(conds.map(c => ({ ...c, verdict: condVerdict(c) })), its => `<ul class="patterns">${its.map(c => `<li><strong>${inline(c.what)}</strong>${c.how ? `<p>바꾼 방법: ${inline(c.how)}</p>` : ''}${c.left ? `<p><strong>못 되돌린 것: ${inline(c.left)}</strong></p>` : ''}<dl>${PHASES.map(([k, label]) => { const p = c[k]; return `<dt>${label}</dt><dd>${p ? `${inline(p.verdict || '판정 없음')}${p.expected ? ` · 기대: ${inline(p.expected)}` : ''}${p.actual ? ` · 실제: ${inline(p.actual)}` : ''}${p.checked ? ` · 거름: ${inline(p.checked)}` : ''}` : '안 봄'}</dd>`; }).join('')}</dl></li>`).join('')}</ul>`);
 
 const fold = (title, inner, open = false) => inner ? `<details${open ? ' open' : ''}><summary>${title}</summary><div class="fold">${inner}</div></details>` : '';
 const patterns = R.patterns?.length ? `<ul class="patterns">${R.patterns.map(p => `<li><strong>${esc(p.name)}</strong><dl><dt>지금</dt><dd>${inline(p.now)}</dd><dt>추천</dt><dd>${inline(p.rec)}</dd><dt>판단</dt><dd>${inline(p.verdict)}</dd></dl></li>`).join('')}</ul>` : '';
@@ -204,6 +212,7 @@ const html = `<!doctype html>
   details.more { border: 0; margin-top: 4px; }
   details.more summary { min-height: 44px; font-weight: 400; color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
   .patterns { list-style: none; padding: 0; }
+  .patterns + h3, .patterns + details, details + h3 { margin-top: 32px; }
   .patterns > li { padding: 12px 0; border-top: 1px solid var(--line); }
   dl { display: grid; grid-template-columns: 48px 1fr; gap: 4px 12px; margin: 8px 0 0; }
   dt { color: var(--sub); font-size: 14px; }
@@ -253,6 +262,7 @@ const html = `<!doctype html>
 
   ${screens.length ? `<h2>화면 견주기 ${screens.length}</h2>${screenHtml}` : ''}
   ${acts.length ? `<h2>인터랙션 ${acts.length}</h2>${actHtml}` : ''}
+  ${conds.length ? `<h2>바꿔 본 것 ${conds.length}</h2>${condHtml}` : ''}
 
   <h2>더 보기</h2>
   ${fold('잘한 곳', list(R.good), true)}
@@ -345,12 +355,25 @@ named.forEach(([name, t]) => (t.where || []).forEach(w => {
 }));
 
 // 11. 디자인 원본과 견주기. 판정이 빈 줄은 안 본 것이고, 「다름」은 거르고 나서 쓴다
-[...screens.map(s => [`화면 「${s.name || ''}」`, s]), ...acts.map(a => [`인터랙션 「${a.what || ''}」`, a])].forEach(([name, x]) => {
-  if (!VERDICTS.includes(x.verdict)) warn.push(`${name}: 판정(verdict: 맞음·다름·못 봄)이 없다`);
+[...screens.map(s => [`화면 「${s.name || ''}」`, s]), ...acts.map(a => [`인터랙션 「${a.what || ''}」`, a]),
+  ...conds.flatMap(c => PHASES.filter(([k]) => c[k]).map(([k, label]) => [`바꿔 본 것 「${c.what || ''}」 ${label}`, c[k]]))].forEach(([name, x]) => {
+  if (!VERDICTS.includes(x.verdict)) warn.push(`${name}: 판정(verdict: 맞음·다름·못 봄·원본 없음)이 없다`);
   if (x.verdict === '다름' && !x.checked) warn.push(`${name}: 「다름」인데 무엇을 걸렀는지(checked)가 없다. 찍은 조건, 원본 날짜, 원본 오류, 정한 동작을 본다`);
   if (x.verdict === '못 봄' && !x.note && !x.actual) warn.push(`${name}: 왜 못 봤는지가 없다`);
 });
-screens.forEach(s => { if (s.verdict !== '못 봄' && !(s.design && s.built)) warn.push(`화면 「${s.name || ''}」: 나란히 볼 사진(design·built)이 없다`); });
+screens.forEach(s => {
+  if (s.verdict === '원본 없음') { if (!s.built) warn.push(`화면 「${s.name || ''}」: 만든 화면 사진(built)이 없다`); return; }
+  if (s.verdict !== '못 봄' && !(s.design && s.built)) warn.push(`화면 「${s.name || ''}」: 나란히 볼 사진(design·built)이 없다`);
+  if (s.verdict === '다름' && !s.causes?.length) warn.push(`화면 「${s.name || ''}」: 「다름」의 원인(causes)이 없다. 같은 원인은 화면마다 같은 이름으로 쓴다`);
+});
+conds.forEach(c => {
+  const name = `바꿔 본 것 「${c.what || ''}」`;
+  const miss = PHASES.filter(([k]) => !c[k]).map(([, label]) => label);
+  if (miss.length) warn.push(`${name}: ${miss.join(', ')} 안 봤다. 셋을 다 보고, 못 보면 「못 봄」과 이유를 쓴다`);
+  if (!c.how) warn.push(`${name}: 어떻게 바꿨는지(how)가 없다. 실제 설정인지 가짜 응답인지에 따라 본 것이 다르다`);
+  if (c.left) warn.push(`${name}: 못 되돌린 것이 있다. 답 맨 앞에서 알린다`);
+  PHASES.forEach(([k, label]) => { const p = c[k]; if ((p?.verdict === '맞음' || p?.verdict === '다름') && !(p.expected && p.actual)) warn.push(`${name} ${label}: 기대(expected)와 실제(actual)를 둘 다 쓴다`); });
+});
 acts.forEach(a => { if ((a.verdict === '맞음' || a.verdict === '다름') && !(a.expected && a.actual)) warn.push(`인터랙션 「${a.what || ''}」: 기대(expected)와 실제(actual)를 둘 다 쓴다`); });
 
 writeFileSync(out, html);

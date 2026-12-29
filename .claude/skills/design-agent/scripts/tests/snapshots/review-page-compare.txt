@@ -1,18 +1,22 @@
 $ review-page.mjs scripts/fixtures/review/compare.json --out scripts/tests/out/compare.html
 [exit 2]
 리뷰 페이지: .claude/skills/design-agent/scripts/tests/out/compare.html
-넘기기 전에 볼 것 4개(references/visual-basics.md 「고치는 사람이 그대로 움직일 수 있게」)
+넘기기 전에 볼 것 8개(references/visual-basics.md 「고치는 사람이 그대로 움직일 수 있게」)
 - 화면 「결제 실패」: 「다름」인데 무엇을 걸렀는지(checked)가 없다. 찍은 조건, 원본 날짜, 원본 오류, 정한 동작을 본다
 - 화면 「빈 장바구니」: 왜 못 봤는지가 없다
-- 인터랙션 「응답이 늦을 때」: 판정(verdict: 맞음·다름·못 봄)이 없다
+- 인터랙션 「응답이 늦을 때」: 판정(verdict: 맞음·다름·못 봄·원본 없음)이 없다
+- 화면 「결제 실패」: 「다름」의 원인(causes)이 없다. 같은 원인은 화면마다 같은 이름으로 쓴다
 - 화면 「검색」: 나란히 볼 사진(design·built)이 없다
+- 바꿔 본 것 「담아 둔 상품 품절」: 열어 둔 채, 되돌린 뒤 안 봤다. 셋을 다 보고, 못 보면 「못 봄」과 이유를 쓴다
+- 바꿔 본 것 「영업 종료」: 어떻게 바꿨는지(how)가 없다. 실제 설정인지 가짜 응답인지에 따라 본 것이 다르다
+- 바꿔 본 것 「영업 종료」: 못 되돌린 것이 있다. 답 맨 앞에서 알린다
 [then: check-visual.mjs scripts/tests/out/compare.html --run-scripts --sel platform=mobile,skill=occasional,device=personal,content=text · exit 0]
 색·글자·여백 진단: .claude/skills/design-agent/scripts/tests/out/compare.html
 검사로 잡힌 고칠 것 없음. 억지로 고칠 곳을 찾지 않는다. 검사가 못 보는 것(가져갈 것이 맨 앞인가, 390px 폭, 눌렀을 때)만 스크린샷과 눌러 보기로 확인한다
 
 [색]
-- 재 본 값: 바탕 #ffffff · 주 글자색 #1b1f24(글자의 71%) · 색 기운 0가지(없음)
-- 좋음: 잴 수 있는 글자 49개 모두 대비 기준을 넘는다
+- 재 본 값: 바탕 #ffffff · 주 글자색 #1b1f24(글자의 81%) · 색 기운 0가지(없음)
+- 좋음: 잴 수 있는 글자 88개 모두 대비 기준을 넘는다
 
 [글자]
 - 재 본 값: 크기 7단계(28·20·18·16·15·14·13px), 본문 16px(글자 수 기준), 가장 큰 글자 28px, 서체 Pretendard
@@ -20,5 +24,5 @@ $ review-page.mjs scripts/fixtures/review/compare.json --out scripts/tests/out/c
 - 재 본 값: 조건 기준: 본문 16px 이상(IBM Carbon 긴 글 본문 body-02 16px), 누를 곳 44px 이상(Apple HIG 44pt · Material 48dp)
 
 [여백·모양]
-- 재 본 값: 여백 값 9가지(많이 쓴 값 8·24·16·12·4·48px), 모서리 2가지(8·12px), 그림자 0가지
+- 재 본 값: 여백 값 9가지(많이 쓴 값 8·24·16·12·4·32px), 모서리 2가지(8·12px), 그림자 0가지
 - 재 본 값: 넘침·잘림, 누를 곳 크기, 상자 끝에 붙은 글자, 어긋난 시작선, 높은 행, 글자 로고는 브라우저에서 잴 때만 본다

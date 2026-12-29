@@ -19,7 +19,21 @@
       "built": "after.svg",
       "verdict": "다름",
       "checked": "찍은 조건, 원본 날짜, 원본 오류, 정한 동작 모두 해당 없음",
-      "note": "제목 아래 여백이 원본 24px, 화면 16px(잰 것)"
+      "note": "제목 아래 여백이 원본 24px, 화면 16px(잰 것)",
+      "causes": [
+        "제목 아래 여백"
+      ]
+    },
+    {
+      "name": "주문 완료(회원)",
+      "state": "로그인 후, 390px",
+      "design": "before.svg",
+      "built": "after.svg",
+      "verdict": "다름",
+      "causes": [
+        "제목 아래 여백"
+      ],
+      "checked": "찍은 조건, 원본 날짜, 원본 오류, 정한 동작 모두 해당 없음"
     },
     {
       "name": "결제 실패",
@@ -35,6 +49,12 @@
       "name": "검색",
       "design": "before.svg",
       "verdict": "맞음"
+    },
+    {
+      "name": "새로고침 기다리는 중",
+      "built": "after.svg",
+      "verdict": "원본 없음",
+      "note": "코드에는 있고 원본에는 없다. 이대로 둘지 묻는다"
     }
   ],
   "interactions": [
@@ -57,5 +77,54 @@
   ],
   "unchecked": [
     "다크 모드"
+  ],
+  "conditions": [
+    {
+      "what": "관리 화면에서 후기 끄기",
+      "how": "시험용 관리 화면에서 바꿈",
+      "open": {
+        "expected": "열린 창이 닫힘",
+        "actual": "버튼만 사라지고 창이 남음",
+        "verdict": "다름",
+        "checked": "두 번 더 해도 같음"
+      },
+      "reload": {
+        "expected": "버튼이 없음",
+        "actual": "버튼이 없음(본 것)",
+        "verdict": "맞음"
+      },
+      "restored": {
+        "expected": "버튼이 다시 보임",
+        "actual": "버튼이 다시 보임(본 것)",
+        "verdict": "맞음"
+      }
+    },
+    {
+      "what": "담아 둔 상품 품절",
+      "how": "가짜 응답",
+      "reload": {
+        "expected": "담기 버튼이 꺼짐",
+        "actual": "담기 버튼이 꺼짐(본 것)",
+        "verdict": "맞음"
+      }
+    },
+    {
+      "what": "영업 종료",
+      "open": {
+        "expected": "주문 버튼이 꺼짐",
+        "actual": "주문 버튼이 꺼짐(본 것)",
+        "verdict": "맞음"
+      },
+      "reload": {
+        "expected": "종료 안내가 보임",
+        "actual": "종료 안내가 보임(본 것)",
+        "verdict": "맞음"
+      },
+      "restored": {
+        "verdict": "못 봄",
+        "actual": "시험 시간이 끝나 못 봄"
+      },
+      "left": "영업 종료 켜짐"
+    }
   ]
 }

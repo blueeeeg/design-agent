@@ -73,9 +73,11 @@ if (val('--from-json')) {
         for (let i = 0; i < r.style.length; i++) { const k = r.style[i]; if (k.startsWith('--')) (top ? vars : scoped)[k] = r.style.getPropertyValue(k).trim(); } } }
     for (const [k, v] of Object.entries(scoped)) if (!(k in vars)) vars[k] = v; }
   const sub = (s, depth = 0) => (depth > 8 ? s : s.replace(/var\(\s*(--[\w-]+)\s*(?:,\s*([^()]*(?:\([^()]*\))?[^()]*))?\)/g, (_, n, fb) => sub(vars[n] ?? (fb || '').trim(), depth + 1)));
-  html = html.replace(/<style([^>]*)>([\s\S]*?)<\/style>/gi, (_, a, css) => `<style${a}>${sub(css)}</style>`).replace(/style="([^"]*)"/g, (_, s) => `style="${sub(s)}"`);
+  // 바탕색 변수의 값이 스타일시트에 없으면(스크립트가 style="--c:…"로 넣는 책 표지 등) 흰 바탕으로 치지 않고 못 잰 것으로 둔다(2026-12-30, 짙은 표지 위 흰 글자를 1:1로 잘못 잡았다)
+  const unknownBg = css => css.replace(/(?<![\w-])background(?:-color)?\s*:[^;{}"]*?var\(\s*(--[\w-]+)\s*\)[^;{}"]*/g, (m, n) => (n in vars ? m : 'background:url(#unknown)'));
+  html = html.replace(/<style([^>]*)>([\s\S]*?)<\/style>/gi, (_, a, css) => `<style${a}>${sub(unknownBg(css))}</style>`).replace(/style="([^"]*)"/g, (_, s) => `style="${sub(s)}"`);
   // --run-scripts에서도 페이지가 밖으로 요청을 보내지 못하게 막는다(XHR·fetch·WebSocket)
-  const dom = new JSDOM(html, { runScripts: flag('--run-scripts') ? 'dangerously' : 'outside-only', pretendToBeVisual: true, beforeParse(w) { if (flag('--run-scripts')) { w.XMLHttpRequest = undefined; w.fetch = undefined; w.WebSocket = undefined; w.EventSource = undefined; } } });
+  const dom = new JSDOM(html, { runScripts: flag('--run-scripts') ? 'dangerously' : 'outside-only', pretendToBeVisual: true, beforeParse(w) { if (flag('--run-scripts')) { w.XMLHttpRequest = undefined; w.fetch = undefined; w.WebSocket = undefined; w.EventSource = undefined; w.scrollTo = w.Element.prototype.scrollTo = w.Element.prototype.scrollIntoView = () => {}; } } });
   dom.window.__jsdom = true;
   // 스크립트가 그린 화면은 그릴 시간을 조금 준다(타이머로 스켈레톤을 걷는 화면 등)
   if (flag('--run-scripts')) await new Promise(res => setTimeout(res, Number(val('--wait') || 2500)));

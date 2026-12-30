@@ -62,6 +62,8 @@ AI가 화면을 만들면 어디서나 같은 기본값(가운데 스피너, 확
 node <스킬>/scripts/recommend.mjs --sel platform=mobile,skill=occasional,device=personal,content=photo --action once --patterns nav,search,category,cartPlace
 ```
 
+값 이름: `platform` desktop·tablet·mobile / `skill` first(처음)·occasional(가끔)·daily(매일) / `device` personal(내 기기)·shared(여럿이) / `content` photo(사진)·numbers(표·숫자)·text(글) / `--action` none·light(다시 하면 그만)·once(두 번 되면 안 됨)·irreversible(되돌릴 수 없음)
+
 방식마다 점수, 맞는 근거(+), 걸리는 근거(-), giting.kr 데모 링크가 나온다. 근거의 강도는 제약(출처가 있는 기준, 100점) > 관례(3점) > 예시(1점)다. 사용자에게는 이 낱말 대신 「꼭 지킬 것 / 보통 이렇게 / 참고」라고 말하고, 점수 숫자는 보이지 않는다. 계산을 머리로 하지 말고 이 스크립트 결과를 쓴다. 카탈로그 화면과 같은 계산이라서, 사용자가 카탈로그에서 본 추천과 어긋나지 않는다.
 
 ### 4. 패턴마다 묻는다

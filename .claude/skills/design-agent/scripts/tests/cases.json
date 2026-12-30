@@ -449,6 +449,8 @@
     {"name": "real-site-ok", "why": "실제 사이트 8곳에서 잘못 잡던 모양을 걸지 않는다", "run": ["check-screen.mjs", "scripts/fixtures/real-site-ok.html"], "exit": 0, "has": ["걸린 것 없음"]},
     {"name": "state-contrast", "why": "올리거나 초점이 갔을 때 흐려지는 글자 넷을 찾는다", "run": ["check-visual.mjs", "scripts/fixtures/state-contrast.html"], "exit": 0, "has": ["글자 대비가 모자라지는 곳 4군데"]},
     {"name": "state-contrast-ok", "why": "진해지는 바탕, 뒤 규칙이 이기는 색, 꺼진 버튼, 마우스가 닿지 않는 이름표는 걸지 않는다", "run": ["check-visual.mjs", "scripts/fixtures/state-contrast-ok.html"], "exit": 0, "not": ["글자 대비가 모자라지는 곳"]},
+    {"name": "script-vars-ok", "why": "스크립트가 넣는 바탕색은 못 잰 것으로 두고(흰 바탕으로 치지 않는다), 별점 ★은 이모지로 치지 않는다", "run": ["check-visual.mjs", "scripts/fixtures/script-vars-ok.html", "--run-scripts"], "exit": 0, "not": ["대비가 모자란 곳", "이모지"]},
+    {"name": "script-scroll-ok", "why": "스크립트가 스크롤 함수를 불러도 오류 없이 끝까지 그린다", "run": ["check-screen.mjs", "scripts/fixtures/script-vars-ok.html", "--run-scripts"], "exit": 0, "not": ["scrollTo", "scrollIntoView", "is not a function"]},
     {"name": "loud-delete", "why": "주 버튼과 같은 색인 지우기를 찾는다", "run": ["check-screen.mjs", "scripts/fixtures/loud-delete.html"], "exit": 0, "has": ["지우기 버튼이 가장 눈에 띔"]},
     {"name": "loud-delete-ok", "why": "보통 버튼인 지우기, 확인 창의 빨간 버튼, 필터 초기화는 걸지 않는다", "run": ["check-screen.mjs", "scripts/fixtures/loud-delete-ok.html"], "exit": 0, "not": ["지우기 버튼이 가장 눈에 띔"]}
   ]

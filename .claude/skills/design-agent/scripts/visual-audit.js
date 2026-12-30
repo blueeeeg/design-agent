@@ -376,7 +376,7 @@ function visualAudit(doc, win, depth = 0) {
   });
   const mixedIcons = Object.values(iconKinds).filter(g => g.outline >= 2 && g.filled >= 2);
   // 이모지는 메시지·반응 같은 내용이지 아이콘이 아니다. 버튼·링크·목록·탭·라벨 글이 이모지로 시작하면 아이콘 자리로 본다(제목은 check-screen.mjs가 본다)
-  const EMOJI = /^\s*(?:(?![©®™])\p{Extended_Pictographic})/u;
+  const EMOJI = /^\s*(?:(?![©®™★☆])\p{Extended_Pictographic})/u; // ★☆는 글자로 그려지는 별점 기호다(⭐는 이모지)
   const emojiIcons = shownTextEls.filter(el => !/^H[1-6]$/.test(el.tagName) && el.closest('button, a, li, label, nav, [role="tab"], [role="button"], th, dt') && EMOJI.test([...el.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join(''))).map(el => {
     // 그 버튼·칸에 이모지 말고 글자가 있나. 있으면 빼도 뜻이 남는다. 「☀️ 점심」처럼 칸 글자와 같이 보여 준다
     const box = el.closest('button, a, li, label, [role="tab"], [role="button"], th, dt') || el;

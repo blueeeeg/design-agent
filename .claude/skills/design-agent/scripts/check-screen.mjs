@@ -33,7 +33,7 @@ if (runScripts) {
   // 페이지가 밖으로 요청을 보내지 못하게 막는다(XHR·fetch·WebSocket). <script src>와 외부 파일은 jsdom 기본값대로 받지 않는다
   const vc = new VirtualConsole();
   vc.on('jsdomError', e => { if (!/Not implemented/.test(e.message)) scriptErrors.push(e.message.split('\n')[0].slice(0, 120)); });
-  const d = new JSDOM(raw, { runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole: vc, beforeParse(w) { w.XMLHttpRequest = undefined; w.fetch = undefined; w.WebSocket = undefined; w.EventSource = undefined; } });
+  const d = new JSDOM(raw, { runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole: vc, beforeParse(w) { w.XMLHttpRequest = undefined; w.fetch = undefined; w.WebSocket = undefined; w.EventSource = undefined; w.scrollTo = w.Element.prototype.scrollTo = w.Element.prototype.scrollIntoView = () => {}; } });
   const wait = Number(arg('--wait') || 2500);
   await new Promise(res => setTimeout(res, Number.isFinite(wait) && wait >= 0 ? wait : 2500));
   html = d.serialize();

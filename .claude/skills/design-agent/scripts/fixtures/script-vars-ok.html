@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>스크립트가 넣는 색 시험</title>
+<!-- 시험용. 2026-12-30 표지 색을 스크립트가 style="--c:…"로 넣으면 바탕을 못 읽어 흰 바탕에 흰 글자로 잘못 잡았다. 별점 ★도 이모지로 잡았다 -->
+<style>
+  body { margin: 0; padding: 16px; background: #ffffff; color: #1b1f24; font-family: Pretendard, sans-serif; font-size: 16px; line-height: 1.6; }
+  h1 { font-size: 32px; margin: 0 0 16px; }
+  .cover { background: var(--c); color: #ffffff; padding: 16px; }
+</style>
+</head>
+<body>
+  <h1>이번 달 책</h1>
+  <ul id="list"></ul>
+  <script>
+    // jsdom에 없는 스크롤 함수를 불러도 그 뒤가 그려져야 한다
+    list.scrollTo({ top: 0 }); list.scrollIntoView(); window.scrollTo(0, 0);
+    list.innerHTML = [['바다 책', '#23415f'], ['숲 책', '#2f5d46'], ['밤 책', '#1c2440']].map(b => `<li><p class="cover" style="--c:${b[1]}">${b[0]}</p><span>★ 4.8 후기 3개</span></li>`).join('');
+  </script>
+</body>
+</html>

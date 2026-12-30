@@ -36,6 +36,24 @@
       "checked": "찍은 조건, 원본 날짜, 원본 오류, 정한 동작 모두 해당 없음"
     },
     {
+      "name": "주문 내역",
+      "state": "주문 3건, 390px",
+      "design": "before.svg",
+      "built": "after.svg",
+      "verdict": "작은 차이",
+      "causes": [
+        "배지 폭"
+      ],
+      "checked": "찍은 조건, 원본 날짜, 원본 오류, 정한 동작 모두 해당 없음",
+      "note": "배지 폭이 원본 52px, 화면 48px(잰 것)"
+    },
+    {
+      "name": "쿠폰함",
+      "design": "before.svg",
+      "built": "after.svg",
+      "verdict": "작은 차이"
+    },
+    {
       "name": "결제 실패",
       "verdict": "다름",
       "design": "before.svg",
@@ -70,6 +88,12 @@
       "expected": "한 번만 담김",
       "actual": "한 번만 담김(눌러 본 것)",
       "verdict": "맞음"
+    },
+    {
+      "what": "알림이 사라짐",
+      "expected": "3초",
+      "actual": "3.2초(잰 것)",
+      "verdict": "작은 차이"
     },
     {
       "what": "응답이 늦을 때"
